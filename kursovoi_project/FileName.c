@@ -134,10 +134,13 @@ void run_manual(void)
     int n;
     int i;
     int ctrl;
+    int current_streak = 0;
+    int max_streak = 0;
     double q0;
     double x[MAX_N];
     double q[MAX_N];
     const char* state;
+
     if (read_data(&n, x, &q0) == 0)
     {
         printf("Ошибка ввода данных!\n");
@@ -152,6 +155,19 @@ void run_manual(void)
         ctrl = check_control(q[i], q0);
         state = get_state(q[i], q0);
 
+        if (ctrl == 1)
+        {
+            current_streak++;
+            if (current_streak > max_streak)
+            {
+                max_streak = current_streak;
+            }
+        }
+        else
+        {
+            current_streak = 0;
+        }
+
         printf("\nИзмерение %d:\n", i + 1);
         printf("Расход X: %.2lf мл/с\n", x[i]);
         printf("Значение Q: %.2lf\n", q[i]);
@@ -165,6 +181,8 @@ void run_manual(void)
         }
         printf("Состояние: %s\n", state);
     }
+
+    printf("\nМаксимальная серия подряд ниже Q0: %d\n", max_streak);
 }
 
 int read_line(FILE* in, char* line, int size)
@@ -191,11 +209,15 @@ void run_file_stream(const char filename[], double q0, int only_below)
         printf("\nОшибка: не удалось открыть файл '%s'.\n", filename);
         return;
     }
+
     char line[MAX_LINE_LEN];
     char extra;
     double x;
     double q;
     int ctrl;
+    int current_streak = 0;
+    int max_streak = 0;
+
     printf("\nПотоковая обработка файла '%s' (Q0 = %.2lf):\n", filename, q0);
     while (read_line(fp, line, MAX_LINE_LEN) == 1)
     {
@@ -209,9 +231,24 @@ void run_file_stream(const char filename[], double q0, int only_below)
             printf("Ошибка: расход X = %.2lf < 0 (пропущено).\n", x);
             continue;
         }
+
         q = calc_Q(x);
         ctrl = check_control(q, q0);
         const char* state = get_state(q, q0);
+
+        if (ctrl == 1)
+        {
+            current_streak++;
+            if (current_streak > max_streak)
+            {
+                max_streak = current_streak;
+            }
+        }
+        else
+        {
+            current_streak = 0;
+        }
+
         if (only_below == 0 || ctrl == 1)
         {
             if (ctrl == 1)
@@ -224,6 +261,8 @@ void run_file_stream(const char filename[], double q0, int only_below)
             }
         }
     }
+
+    printf("Максимальная серия подряд ниже Q0: %d\n", max_streak);
     printf("Конец файла.\n");
     fclose(fp);
 }
@@ -232,8 +271,11 @@ int read_data(int* n, double x[], double* q0)
 {
     int i;
     printf("Введите количество тестовых значений (1-%d): ", MAX_N);
-    scanf("%d", n);
-    if (*n != 1 || *n < 1 || *n > MAX_N)
+    if (scanf("%d", n) != 1)
+    {
+        return 0;
+    }
+    if (*n < 1 || *n > MAX_N)
     {
         return 0;
     }
