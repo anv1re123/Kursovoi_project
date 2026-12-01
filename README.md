@@ -1,167 +1,292 @@
+# Мониторинг: Линия розлива — расход жидкости
 
-# Мониторинг: Линия розлива — расход жидкости 
+> Курсовой проект по дисциплине «Основы программирования и алгоритмизации». Вариант 23.
 
-> Учебный проект для автоматизированного контроля расхода жидкости и анализа статистических данных.
+## Постановка задач
+Датчик технологической линии розлива работает непрерывно и формирует последовательность показаний расхода жидкости:
+- $X(1), X(2), \dots, X(n)$
 
-## Цель проекта
-Показать, что задача понята, исходные данные и математическая модель определены, а структура программы на языке Си спланирована и реализована.
+Для оценки текущего состояния технологического процесса каждое измерение $X(i)$ преобразуется в индикатор технологического процесса $Q(i)$ с помощью индивидуальной кусочной функции:
+- $Q(i) = f(X(i))$
+
+В процессе обработки показаний выполняется оперативный контроль по заданному пороговому уровню $Q_0$ (контроль отклонений / серия значений ниже $Q_0$) и определяется состояние процесса.
+
+Для подтверждения корректности реализации алгоритма преобразования показаний выполняется проверка на основе контрольных и граничных примеров с ручным расчётом.
 
 ## Описание входных данных
-- **$X(i)$** — непрерывная последовательность показаний датчика расхода жидкости на технологической линии розлива(мл/c).
+В качестве входного параметра используется показание датчика расхода жидкости на линии розлива.
+
+| Параметр | Значение |
+|:-----|:-----------:|
+| Название | Расход жидкости |
+| Обозначение | $X$ |
+| Единица измерения | мл/с |
+| Ограничение области значений | $X \ge 0$ |
+| Порог контроля | $Q_0$ (задаётся пользователем, например `100.0`) |
+
+Отрицательные значения расхода физически недопустимы для датчика расхода жидкости ($X < 0$), поэтому при поступлении такого значения программа фиксирует ошибку ввода.
+
+## Математическая модель
+Преобразование показания выполняется по индивидуальной кусочной функции при условии $X \ge 0$:
+
+$$Q(X) = \begin{cases} 1.5 \cdot X + 5.0, & \text{при } 0 \le X < 50 \\ 
+   X + 30.0, & \text{при } 50 \le X < 100 \\ 
+   0.6 \cdot X + 70.0, & \text{при } X \ge 100 \end{cases}$$
+
+Правило базового контроля: проверка того, находится ли рассчитанное значение $Q$ ниже заданного порога $Q_0$ ($Q < Q_0$).
+
+## Ручная проверка математической модели
+
+Для проверки правильности заданной функции выполним расчёты для значений $X$, принадлежащих разным участкам определения и границам:
+
+**Пример 1: $X = 3.00$** (первый участок, $0 \le X < 50$)
+$$Q(3.00) = 1.5 \cdot 3.00 + 5.0 = 4.50 + 5.0 = \boxed{9.50}$$
+
+**Пример 2: $X = 50.00$** (граница перехода ко второму участку, $50 \le X < 100$)
+$$Q(50.00) = 50.00 + 30.0 = \boxed{80.00}$$
+
+**Пример 3: $X = 120.00$** (третий участок, $X \ge 100$)
+$$Q(120.00) = 0.6 \cdot 120.00 + 70.0 = 72.00 + 70.0 = \boxed{142.00}$$
+
+Полученные результаты подтверждают корректность вычислений на всех интервалах определения функции.
+
+## Цепочка преобразования данных
+Полная цепочка обработки данных в программе:
+- $X \rightarrow \text{read\_data()} \rightarrow \text{calc\_Q(X)} \rightarrow Q \rightarrow \text{check\_control()} / \text{get\_state()} \rightarrow \text{STATE}$
+
+---
+
+## Задание 1 (КТ1). Модель и каркас программы
+
+### Алгоритм
+1. Начало.
+2. Вывод краткого приветствия и назначения программы в функции `main`.
+3. Функция `calc_Q(double X)` для вычисления индикатора по формуле варианта:
+   - если $X < 50.0$, возвращает `1.5 * X + 5.0`;
+   - если $50.0 \le X < 100.0$, возвращает `X + 30.0`;
+   - иначе ($X \ge 100.0$), возвращает `0.6 * X + 70.0`.
+4. Считывание входного значения $X$ и проверка корректности ввода (`scanf("%lf", &X) == 1` и $X \ge 0.0$):
+   - если данные корректны — вызов `calc_Q(X)` и вывод результата;
+   - если нет — вывод сообщения об ошибке.
+5. Конец.
+
+### Блок-схема
 
 
-## Индивидуальная формула варианта (Вариант 23)
-Каждое полученное показание $X(i)$ преобразуется по кусочной функции в индикатор технологического процесса $Q(i) = f(X)$:
+### Реализация программы (КТ1)
+Программа написана на языке **C**.
 
-$$
-Q(X) = \begin{cases}
-1.5X + 5, & \text{при } X < 50 \\
-X + 30, & \text{при } 50 \le X < 100 \\
-0.6X + 70, & \text{при } X \ge 100
-\end{cases}
-$$
-
-Контроль выполняется по схеме Типа B (поиск максимальной серии последовательных значений ниже заданного уровня $Q_0$).
-
-## Ручной счет (контрольные примеры)
-
-| № | Входное значение $X(i)$ | Условие выбора формулы | Расчет индикатора $Q(i)$ | Ожидаемое значение $Q(i)$ |
-|---|---|---|---|---|
-| 1 | $X = 40.00$ | $X < 50$| $1.5 \cdot 40.00 + 5$ | **$65.00$** |
-| 2 | $X = 75.00$ | $50 \le X < 100$ | $75.00 + 30$ | **$105.00$** |
-| 3 | $X = 120.00$ | $X \ge 100$ | $0.6 \cdot 120.00 + 70$ | **$142.00$** |
-
-## Схема преобразования данных
-- $X(i) \rightarrow f(X) \rightarrow Q \rightarrow \text{CONTROL} \rightarrow \text{STATE}$
-- $Q[] \rightarrow \text{заданный интервал } \rightarrow \text{STATISTICS}$
-
-## Структура программы (Каркас)
-Программа на языке Си разбита на логические функции:
-- Чтение и вывод данных (`vvesti_vivesty`)
-- Расчет индикатора $Q$ (`calc_Q`)
-- Контроль отклонений / поиск серии (`control`)
-- Статистический анализ для подмассива $Q[]$ (cреднее, размах, дисперсия, количество смен направления изменения последовательности) (`statistics`)
-
-
-
-## Алгоритм и блок-схема:
-
-1. Начало
-2. Функция $calc_Q(X)$ для вычисления значения индикатора, которая принимает число $X$:
-
-* Если $X < 50$, то возвращает значение, вычисленное по формуле: $1.5 * X + 5.0$.
-* Если $50 <= X < 100$, то возвращает значение, вычисленное по формуле: $X + 30.0$.
-* Если $X >= 100$, то возвращает значение, вычисленное по формуле: $0.6 * X + 70.0$.
-
-3. Главная программа:
-
-* Объявление переменной $X$ типа $double$.
-* Просит пользователя ввести значение расхода $X$.
-* Считывание введенного значения.
-* Проверка корректности ввода (было ли введено число):
-    * Если да: то программа вызывает функцию $calc_Q(X)$ и выводит результат на экран.
-    * Если нет: то программа выводит сообщение об ошибке $"Ошибка ввода!!!"$.
-4. Конец
-
-### Блок-схема 
-
-<img width="328" height="807" alt="{4230887A-422A-4847-9242-595F067C495A}" src="https://github.com/user-attachments/assets/b85de36b-75ad-4265-8999-34006cc10af9" />
-
-
-[Ссылка на блок-схему 1](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#R%3Cmxfile%3E%3Cdiagram%20name%3D%22%D0%A1%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0-1%22%20id%3D%22goGTumh30XNIcFfH6rBE%22%3E7ZlbU6MwFMc%2FDTP64A6QFsqjvakz7qqt18cIERgD6aSppfvpNyGh3Lwtg2xnLQ805yQ5hHP%2B%2FRUaDYyi5ITCRfCTeAhrpu4lGhhrJj9si38Iz0Z6DMMxpMenoad8uWMe%2FkbKqSvvKvTQsjSQEYJZuCg7XRLHyGUlH6SUrMvDngguX3UBfVRzzF2I69670GOB9A5MO%2FefotAPsisbliN7IpgNVneyDKBH1gUXmGhgRAlhshUlI4RF9rK8yHnTN3q3C6MoZp%2BZcHN6NttgN7pyZ7f%2B4GY6u12xo1eiKNeSbbIc8Dg83dwYroOQofkCuqJnzUvOfQGLMLcM3uS3uEBn8ZKXTHmeQoxHBBPKbSzSdORB%2BnygmWCaHpo52rYPxXgSs9fH6%2Bkhx8u2GC%2FX%2BgLxSq1VG%2BuaMxbnoa7xJQzsrM3Pw%2FQ80UwL85sdeuELb%2FosjSNdj7Tq4QktjUuvhyhDSSFdKuMniESI0Q0fEhREYSkFrHMBbVWhooDM3pSnQCVffxs5rzBvqCL%2FRcFNGRd5NdnXFUBW1EUfi6eolNg7Fl86brkYLpehWxYIJavYQ2J9usg%2FeoIrzM7hI8JD6D77aXdWfvnNHKIkZPdiwo%2B%2Bsh5UMNEeJypWamwyI%2BapKkwS5kOxL5%2BWWtk8xRdIfcTeuW9QV92HGuirglKEIQtfyskvCKP%2FTuHVFS5JyCu1lU7PdPhdFsVjGJUgspJqXhERH4caVELJ5NRCpVrc3npzeYLP8CjFTKoQCjFGmPgURrx8C0RDvgBEq32XeUcThCUo%2B2H6J0i7bws6hl2BTq9SbOerqNNrkTrgm1LHNHccO7UfrebYAaBb7GS53XOnoK7pwf1hV%2BgBvS974AEtsifTye7BZ8fZ0GvvkaTX8SOJ2d%2Bzoaauq67AUKt2e2Cw2gRDfw%2BGRmDoV4M0B4NldgwG%2B229fFswjC5%2BXc8uzrvCQ63m7eFh0CYe7D0eGuHBqr6SNseDXX09%2BWo8OHs81NQ1vz6%2BnnQFh1rFW4ND9nraDhycPRwawWFQ%2FZegORwcveP%2FOf%2B%2FjZdXNlXEXsyx2nMRZ7kv00%2F3Zay3Nlh2fm%2BmppVPYIWb%2BU6fFFG%2BYQomfwA%3D%3C%2Fdiagram%3E%3C%2Fmxfile%3E)
-
-<img width="460" height="750" alt="{1D0B6602-20D2-43AB-BC1E-6E19B91CE4D1}" src="https://github.com/user-attachments/assets/d1ba847d-3a64-4014-9b6c-2e013e6944b6" />
-
-
-[Ссылка на блок-схему 2](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#R%3Cmxfile%3E%3Cdiagram%20name%3D%22%D0%A1%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0-1%22%20id%3D%22goGTumh30XNIcFfH6rBE%22%3E7VjbbqMwEP0apN2HVmCHNHkMSS%2BRdqW26WX76IILVg2OjNOQ%2Ffq1sbmnl0RpNqrKA3jGM4M9c3yMseA4zs45mke%2FWYCpBewgs%2BDEAsCBwJYPpVlpTX%2FoaEXISWCMKsWM%2FMVGafzCBQlw2jAUjFFB5k2lz5IE%2B6KhQ5yzZdPsidHmW%2BcoxB3FzEe0q70ngYi0dgBOKv0FJmFUvNnpD3VPjApjM5M0QgFb1lTw1IJjzpjQrTgbY6qSV%2BRF%2B5290lsOjONEfMTh9mJ6vaJ%2BfOVf34WD27Pru4U4WhPFqFKxKnIg48h0S8FbRkTg2Rz5qmcpKy51kYiplBzZlFOc42mSypIZzROhdMwo41KmKk1HAeLPPywAz%2FLLAuOy%2FVPZs0Sst7fzS9vrtrLXY31BdGHGak1sazhRd8%2B25BAGJ0Vb3r38fmqBPpWT9QLyIpuhyONo1SNva2RCG3b5%2BzAXOKuly2T8HLMYC76SJlENFH2DgGUFoBIVJkq5TlZNF2TgG5aRqwrLhinyBgUHOi4OOrDvIoAtuI%2FfB08dKUkwUotOSj5FaUr8JkA4WyQBVuOzVf7xE1pQ8Qs9Yuoh%2FznMu4vy65Xp4YyIP8rh2DXSgwmm2pPMxMqFVSEkMlU1JyU%2B1Psqt1wq%2FAy%2FIB5i8ca8YRd172LANQXlmCJBXprJrwHDfaPw5g2XjMhKldDpgaGcZR08jtMKoitp%2FOoU8X6oQSuUTk4nVI7FcurbwxN%2BhI9ymskRwhGlmLKQo1iWb445kQPAvN13WXVsQ2EZLjam%2F0JpV5brWe5kV9TjnLSop9cq%2BfCzuKe3Q%2B6BX5N7DpZTOjvShzkFNnc22NsvowD3m1LWUsrx8R5JpVP13X3QDDZglYNji8Na9a2l2rN39h3R2%2FN3BBh%2Br%2Fo12OqjWA0zeUzVY3YzupnObqbj2b5ooAODndEA%2FHon2TWnVHW4HZlDrLrrg66bH3T7r51YD%2F%2BwCz4NFZscd783h002B7e9o2%2B%2FOXTqv%2FXmIMXqh5o2r35LwtN%2F%3C%2Fdiagram%3E%3C%2Fmxfile%3E)
-
-### Код программы
-
-Программа написана на языке **C++**.
-
-```cpp
+```c
 #include <stdio.h>
 #include <locale.h>
-#include <math.h>
+
 #define COEFF_A 1.5
 #define COEFF_B 5.0
 #define COEFF_C 30.0
 #define COEFF_D 0.6
 #define COEFF_E 70.0
-#define LIMIT_LOW 50
-#define LIMIT_MAX 100
 
-void print_titul();
-void print_result();
+#define LIMIT_LOW 50.0
+#define LIMIT_MAX 100.0
+
 double calc_Q(double X);
-int control(double Q_i, double Q0);
 
-
-int main() {
+int main(void)
+{
     setlocale(LC_ALL, "RUS");
-    print_titul();
-    print_result();
+
+    printf("Линия розлива — мониторинг расхода жидкости (Вариант 23)\n");
+    printf("Программа вычисляет индикатор Q по входному расходу X (>= 0).\n\n");
+
+    double X;
+    printf("Введите значение расхода X (>= 0): ");
+    if (scanf("%lf", &X) != 1 || X < 0.0)
+    {
+        printf("Ошибка ввода!!!\n");
+        return 1;
+    }
+
+    printf("Вывод Q: %.2lf\n", calc_Q(X));
     return 0;
 }
 
-double calc_Q(double X) {
-    if (X < LIMIT_LOW) {
+double calc_Q(double X)
+{
+    if (X < LIMIT_LOW)
+    {
         return COEFF_A * X + COEFF_B;
     }
-    else if (X >= LIMIT_LOW && X < LIMIT_MAX) {
+    else if (X < LIMIT_MAX)
+    {
         return X + COEFF_C;
     }
-    else {
+    else
+    {
+        return COEFF_D * X + COEFF_E;
+    }
+}
+```
+## КТ2: Расчёт показателя Q и базовый контроль 
+
+## Входные данные и ограничения
+- **$X$** — расход жидкости на линии розлива (мл/с), вещественное число (`double`).
+- **Ограничение области определения:** $X \ge 0$ (при $X < 0$ программа фиксирует ошибку ввода).
+- **$Q_0$** — пороговое значение индикатора (задаётся пользователем при запуске, ориентир по умолчанию — `100.0`).
+
+## Правило контроля
+
+- **Базовый контроль (`check_control`):** проверяет условие $Q < Q_0$ (`1` — значение ниже порога, `0` — не ниже порога).
+- **Состояния процесса (`get_state`):**
+  - `ТРЕВОГА` — если $Q < 0.8 \cdot Q_0$;
+  - `ПРЕДУПРЕЖДЕНИЕ` — если $0.8 \cdot Q_0 \le Q < Q_0$;
+  - `НОРМА` — если $Q \ge Q_0$.
+
+## Ручная проверка и тестовые случаи (при $Q_0 = 100.0$)
+
+| Случай | $X$ | Формула | Ручной расчёт $Q$ | Контроль ($Q < Q_0$) | Состояние |
+|:--|:--:|:--|:--:|:--:|:--|
+| Обычное значение (1-я ветвь) | `3.00` | $1.5 \cdot 3.00 + 5.0$ | `9.50` | `ДА` | `ТРЕВОГА` |
+| Граница перехода (2-я ветвь) | `50.00` | $50.00 + 30.0$ | `80.00` | `ДА` | `ПРЕДУПРЕЖДЕНИЕ` |
+| Граница перехода (3-я ветвь) | `100.00` | $0.6 \cdot 100.00 + 70.0$ | `130.00` | `НЕТ` | `НОРМА` |
+| Значение выше порога | `120.00` | $0.6 \cdot 120.00 + 70.0$ | `142.00` | `НЕТ` | `НОРМА` |
+| Нарушение ограничения ($X < 0$) | `-5.00` | — | не вычисляется | — | Ошибка ввода |
+
+## Реализация программы
+
+```c
+#include <stdio.h>
+#include <locale.h>
+
+#define MAX_N 100
+
+#define COEFF_A 1.5
+#define COEFF_B 5.0
+#define COEFF_C 30.0
+#define COEFF_D 0.6
+#define COEFF_E 70.0
+
+#define LIMIT_LOW 50.0
+#define LIMIT_MAX 100.0
+#define DEFAULT_Q0 100.0
+
+int read_data(int *n, double x[], double *q0);
+double calc_Q(double X);
+int check_control(double Q_i, double Q0);
+const char *get_state(double Q_i, double Q0);
+
+int main(void)
+{
+    setlocale(LC_ALL, "RUS");
+
+    int n;
+    int i;
+    int ctrl;
+
+    double q0;
+    double x[MAX_N];
+    double q[MAX_N];
+
+    const char *state;
+
+    printf("КТ2: Расчёт показателя Q и базовый контроль (Вариант 23)\n");
+    printf("Линия розлива — мониторинг расхода жидкости\n\n");
+
+    if (read_data(&n, x, &q0) == 0)
+    {
+        printf("Ошибка ввода данных!\n");
+        return 1;
+    }
+
+    printf("\nРезультаты расчёта и контроля:\n");
+
+    for (i = 0; i < n; i++)
+    {
+        q[i] = calc_Q(x[i]);
+        ctrl = check_control(q[i], q0);
+        state = get_state(q[i], q0);
+
+        printf("\nИзмерение %d:\n", i + 1);
+        printf("Расход X: %.2lf мл/с\n", x[i]);
+        printf("Значение Q: %.2lf\n", q[i]);
+        if (ctrl == 1)
+        {
+            printf("Значение ниже порога Q0 (%.2lf): ДА\n", q0);
+        }
+        else
+        {
+            printf("Значение ниже порога Q0 (%.2lf): НЕТ\n", q0);
+        }
+        printf("Состояние: %s\n", state);
+    }
+
+    return 0;
+}
+
+int read_data(int *n, double x[], double *q0)
+{
+    int i;
+
+    printf("Введите количество тестовых значений (1-%d): ", MAX_N);
+    if (scanf("%d", n) != 1 || *n < 1 || *n > MAX_N)
+    {
+        return 0;
+    }
+
+    printf("Введите порог Q0 (например, %.1f): ", DEFAULT_Q0);
+    if (scanf("%lf", q0) != 1)
+    {
+        return 0;
+    }
+
+    for (i = 0; i < *n; i++)
+    {
+        printf("Введите расход X[%d] (мл/с): ", i + 1);
+        if (scanf("%lf", &x[i]) != 1 || x[i] < 0.0)
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+double calc_Q(double X)
+{
+    if (X < LIMIT_LOW)
+    {
+        return COEFF_A * X + COEFF_B;
+    }
+    else if (X < LIMIT_MAX)
+    {
+        return X + COEFF_C;
+    }
+    else
+    {
         return COEFF_D * X + COEFF_E;
     }
 }
 
-int control(double Q_i, double Q0) {
-    if (Q_i < Q0) {
+int check_control(double Q_i, double Q0)
+{
+    if (Q_i < Q0)
+    {
         return 1;
     }
-    else {
-        return 0; 
+    else
+    {
+        return 0;
     }
 }
 
-void print_result(){
-    double X;
-    printf("Введите значение расхода X: ");
-    if (scanf("%lf", &X) != 1) {
-        printf("Ошибка ввода!!!\n");
+const char *get_state(double Q_i, double Q0)
+{
+    if (Q_i < Q0 * 0.8)
+    {
+        return "ТРЕВОГА";
     }
-    else {
-        printf("Вывод Q: %.2lf\n", calc_Q(X));
+    if (Q_i < Q0)
+    {
+        return "ПРЕДУПРЕЖДЕНИЕ";
     }
+    return "НОРМА";
 }
-
-void print_titul() {
-    printf("================================================================\n");
-    printf("  ЛИНИЯ РОЗЛИВА — МОНИТОРИНГ РАСХОДА                            \n");
-    printf("  Вариант 23                                                    \n");
-    printf("  Вычисляет индикатор Q по значению X и контролирует отклонения.\n");
-    printf("================================================================\n\n");
-}
-
-
-
-
-```
-## Результаты работы программы
-```text
-================================================================
-  ЛИНИЯ РОЗЛИВА - МОНИТОРИНГ РАСХОДА
-  Вариант 23
-  Вычисляет индикатор Q по значению X и контролирует отклонения.
-================================================================
-
-Введите значение расхода X: 43
-Вывод Q: 69,50
-```
-## Информация о разработчике
-```text
-Имя: Коноваленко Ярослав
-Вариант: А23
-Группа: бИЦТ-261
-```
