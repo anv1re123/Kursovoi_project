@@ -52,7 +52,7 @@ $$Q(120.00) = 0.6 \cdot 120.00 + 70.0 = 72.00 + 70.0 = \boxed{142.00}$$
 
 ## Цепочка преобразования данных
 Полная цепочка обработки данных в программе:
-$X \rightarrow \texttt{read\_data()} \rightarrow \texttt{calc\_Q(X)} \rightarrow Q \rightarrow \texttt{check\_control()} / \texttt{get\_state()} \rightarrow \texttt{STATE}$
+$X \rightarrow \text{read data()} \rightarrow \text{calc Q(X)} \rightarrow Q \rightarrow \text{check control()} / \text{getstate()} \rightarrow \text{STATE}$
 
 
 
