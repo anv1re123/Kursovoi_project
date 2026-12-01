@@ -54,7 +54,6 @@ $$Q(120.00) = 0.6 \cdot 120.00 + 70.0 = 72.00 + 70.0 = \boxed{142.00}$$
 Полная цепочка обработки данных в программе:
 - $X \rightarrow \text{read\_data()} \rightarrow \text{calc\_Q(X)} \rightarrow Q \rightarrow \text{check\_control()} / \text{get\_state()} \rightarrow \text{STATE}$
 
----
 
 ## Задание 1 (КТ1). Модель и каркас программы
 
