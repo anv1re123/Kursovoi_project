@@ -56,6 +56,7 @@ $X \rightarrow \text{read\_data()} \rightarrow \text{calc\_Q(X)} \rightarrow Q \
 
 
 
+
 ## Задание 1 (КТ1). Модель и каркас программы
 
 ### Алгоритм
