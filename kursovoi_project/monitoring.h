@@ -3,27 +3,94 @@
 
 #include <stdio.h>
 
+/**
+ * Максимальное количество измерений при ручном вводе.
+ */
 #define MAX_N 100
+
+ /**
+  * Размер массива для имени файла.
+  */
 #define MAX_NAME_LEN 128
+
+  /**
+   * Размер массива для считывания строки.
+   */
 #define MAX_LINE_LEN 128
+
+   /**
+	* Имя файла по умолчанию.
+	*/
 #define DEFAULT_FILE "data.txt"
 
+	/**
+	 * Коэффициенты, которые используются при расчёте индикатора Q.
+	 */
 #define COEFF_A 1.5
 #define COEFF_B 5.0
 #define COEFF_C 30.0
 #define COEFF_D 0.6
 #define COEFF_E 70.0
 
+	 /**
+	  * Первая граница расхода.
+	  */
 #define LIMIT_LOW 50.0
+
+	  /**
+	   * Вторая граница расхода.
+	   */
 #define LIMIT_MAX 100.0
+
+	   /**
+		* Пороговое значение по умолчанию.
+		*/
 #define DEFAULT_Q0 100.0
 
-int read_line(FILE* in, char* line, int size);
-int read_data(int* n, double x[], double* q0);
+		/**
+		 * Считывает показания расхода жидкости в массив.
+		 * x массив для сохранения показаний расхода
+		 * n количество показаний
+		 * return 1, если данные введены правильно, иначе 0
+		 */
+int read_data(double x[], int n);
+
+/**
+ * Вычисляет индикатор процесса Q по показанию расхода X.
+ * X расход жидкости (мл/с), X >= 0
+ * return значение индикатора Q
+ */
 double calc_Q(double X);
+
+/**
+ * Проверяет, находится ли значение Q ниже порога Q0.
+ * Q_i текущее значение индикатора
+ * Q0 установленный порог
+ * return 1, если Q_i < Q0, иначе 0
+ */
 int check_control(double Q_i, double Q0);
+
+/**
+ * Определяет состояние процесса по значению Q.
+ * Q_i текущее значение индикатора
+ * Q0 установленный порог
+ * return название состояния процесса
+ */
 const char* get_state(double Q_i, double Q0);
+
+/**
+ * Выполняет ручной ввод данных и полный расчёт.
+ */
 void run_manual(void);
-void run_file_stream(const char filename[], double q0, int only_below);
+
+/**
+ * Обрабатывает данные из открытого потока.
+ * fp открытый файл или стандартный поток stdin
+ * source название файла или потока
+ * q0 установленный порог
+ * only_below 1 - только ниже Q0, 0 - все записи
+ * Поток внутри функции не закрывается.
+ */
+void run_file_stream(FILE* fp, const char source[], double q0, int only_below);
 
 #endif
