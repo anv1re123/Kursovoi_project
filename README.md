@@ -69,7 +69,6 @@ $X \rightarrow \text{read data()} \rightarrow \text{calc Q(X)} \rightarrow Q \ri
    - если нет — вывод сообщения об ошибке.
 5. Конец.
 
-```
 # КТ2: Расчёт показателя Q и базовый контроль 
 
 ## Входные данные и ограничения
@@ -95,9 +94,6 @@ $X \rightarrow \text{read data()} \rightarrow \text{calc Q(X)} \rightarrow Q \ri
 | Значение выше порога | `120.00` | $0.6 \cdot 120.00 + 70.0$ | `142.00` | `НЕТ` | `НОРМА` |
 | Нарушение ограничения ($X < 0$) | `-5.00` | — | не вычисляется | — | Ошибка ввода |
 
-## Реализация программы
-
-```
 # КТ3: Чтение файла, потоковая обработка и интерфейс
 
 ## Описание задачи
@@ -122,6 +118,7 @@ $X \rightarrow \text{read data()} \rightarrow \text{calc Q(X)} \rightarrow Q \ri
 Каждое значение расхода $X$ записывается с новой строки:
 
 ## Блок-схемы
+
 ### Алгоритм рассчета:
 
 <img width="480" height="782" alt="{CE539B40-6067-412C-8F7F-1D9EE7A5AA7B}" src="https://github.com/user-attachments/assets/38ab6288-15e3-4e36-98d0-b4b419ffb18c" />
