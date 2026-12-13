@@ -80,7 +80,7 @@ $$Q < Q_0$$
 
 Полная цепочка обработки данных в программе:
 
-$$X \rightarrow \text{read\_data}() \rightarrow \text{calc\_Q}() \rightarrow Q \rightarrow \text{check\_control}() \rightarrow \text{get\_state}() \rightarrow \text{STATE}$$
+$$X \rightarrow \text{read\data}() \rightarrow \text{calc\Q}() \rightarrow Q \rightarrow \text{check\control}() \rightarrow \text{get\state}() \rightarrow \text{STATE}$$
 
 При файловой обработке данные предварительно считываются построчно с помощью `fgets()`, после чего проходят проверку и передаются на обработку.
 
