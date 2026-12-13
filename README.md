@@ -199,8 +199,8 @@ X \rightarrow \mathrm{read\_data}() \rightarrow \mathrm{calc\_Q}() \rightarrow Q
 Ввод показаний через `stdin` с выбором режима вывода (все корректные записи или только записи с $Q < Q_0$). Ввод завершается нажатием `Ctrl+Z` в Windows или `Ctrl+D` в Linux.
 
 ---
-## Блок-схемы
 
+## Блок-схемы
 ### Алгоритм рассчета:
 
 <img width="480" height="782" alt="{CE539B40-6067-412C-8F7F-1D9EE7A5AA7B}" src="https://github.com/user-attachments/assets/38ab6288-15e3-4e36-98d0-b4b419ffb18c" />
