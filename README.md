@@ -46,7 +46,14 @@ $$Q(i) = f(X(i))$$
 
 Преобразование показания выполняется по индивидуальной кусочной функции при условии $X \geq 0$:
 
-$$Q(X) = \left\{\begin{array}{ll} 1.5 \cdot X + 5.0, & 0 \leq X < 50, \\ X + 30.0, & 50 \leq X < 100, \\ 0.6 \cdot X + 70.0, & X \geq 100. \end{array}\right.$$
+```math
+Q(X) =
+\begin{cases}
+1.5 \cdot X + 5.0, & 0 \leq X < 50, \\
+X + 30.0, & 50 \leq X < 100, \\
+0.6 \cdot X + 70.0, & X \geq 100.
+\end{cases}
+```
 
 **Правило базового контроля:** проверка того, находится ли рассчитанное значение $Q$ ниже заданного порога $Q_0$:
 
@@ -80,7 +87,9 @@ $$Q < Q_0$$
 
 Полная цепочка обработки данных в программе:
 
-$$X \rightarrow \mathrm{read\_data}() \rightarrow \mathrm{calc\_Q}() \rightarrow Q \rightarrow \mathrm{check\_control}() \rightarrow \mathrm{get\_state}() \rightarrow \mathrm{STATE}$$
+```math
+X \rightarrow \mathrm{read\_data}() \rightarrow \mathrm{calc\_Q}() \rightarrow Q \rightarrow \mathrm{check\_control}() \rightarrow \mathrm{get\_state}() \rightarrow \mathrm{STATE}
+```
 
 При файловой обработке данные предварительно считываются построчно с помощью `fgets()`, после чего проходят проверку и передаются на обработку.
 
