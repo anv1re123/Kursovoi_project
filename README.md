@@ -45,11 +45,13 @@ $$Q(i) = f(X(i))$$
 ## Математическая модель
 
 Преобразование показания выполняется по индивидуальной кусочной функции при условии $X \geq 0$:
-```math
+
 $$
-Q(X) = \begin{cases} 1.5 \cdot X + 5.0, & 0 \leq X < 50, \\ X + 30.0, & 50 \leq X < 100, \\ 0.6 \cdot X + 70.0, & X \geq 100. \end{cases}
+Q(X) = \begin{cases} 1.5 \cdot X + 5.0, & 0 \leq X < 50, 
+\\ X + 30.0, & 50 \leq X < 100, 
+\\ 0.6 \cdot X + 70.0, & X \geq 100. \end{cases}
 $$
-```
+
 **Правило базового контроля:** проверка того, находится ли рассчитанное значение $Q$ ниже заданного порога $Q_0$:
 
 $$Q < Q_0$$
@@ -82,7 +84,9 @@ $$Q < Q_0$$
 
 Полная цепочка обработки данных в программе:
 
+```math
 $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightarrow \mathrm{calc\_Q}() \rightarrow Q \rightarrow \mathrm{check\_control}() \rightarrow \mathrm{get\_state}() \rightarrow \mathrm{STATE}$$
+```
 
 При потоковой обработке файла или `stdin` данные считываются с помощью `fscanf()` в функции `read_stream_value()`, проверяются на допустимость значения и отсутствие лишних символов на строке, после чего передаются на обработку.
 
