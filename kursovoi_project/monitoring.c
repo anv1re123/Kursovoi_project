@@ -1,26 +1,192 @@
-﻿#include "monitoring.h"
+﻿
+#include "monitoring.h"
+#include <math.h>
 
-/**
- * Выполняет ручной ввод данных и полный расчёт.
+/*
+ * Очищает оставшиеся символы до конца строки стандартного потока ввода.
+ */
+void clear_stdin_line(void)
+{
+    int ch; /* Очередной считанный символ */
+
+    while ((ch = getchar()) != '\n' && ch != EOF)
+    {
+    }
+}
+
+/*
+ * Проверяет, является ли значение допустимым расходом.
+ * value проверяемое значение
+ * return 1, если значение конечное и неотрицательное, иначе 0
+ */
+int is_valid_value(double value)
+{
+    return isfinite(value) && value >= 0.0;
+}
+
+/*
+ * Считывает и проверяет значение расхода из стандартного потока ввода.
+ * x указатель на переменную для сохранения расхода
+ * return 1, если данные введены правильно, иначе 0
+ */
+int read_value(double* x)
+{
+    int ch; /* Очередной считанный символ */
+    int extra_characters = 0; /* Признак наличия лишних символов после числа */
+
+    if (scanf("%lf", x) != 1)
+    {
+        clear_stdin_line();
+        printf("Ошибка: введено некорректное значение.\n");
+        return 0;
+    }
+
+    ch = getchar();
+
+    while (ch != '\n' && ch != EOF)
+    {
+        if (ch != ' ' && ch != '\t' && ch != '\r')
+        {
+            extra_characters = 1;
+        }
+
+        ch = getchar();
+    }
+
+    if (extra_characters)
+    {
+        printf("Ошибка: после числа обнаружены лишние символы.\n");
+        return 0;
+    }
+
+    if (is_valid_value(*x)==0)
+    {
+        printf("Ошибка: значение должно быть конечным и неотрицательным.\n");
+        return 0;
+    }
+
+    return 1;
+}
+
+/*
+ * Считывает одно число из файла или стандартного потока ввода.
+ * fp открытый файл или стандартный поток stdin
+ * x указатель на переменную для сохранения расхода
+ * return 1, если запись корректная;
+ *        -1, если запись содержит ошибку;
+ *         0, если достигнут конец потока
+ */
+ /*
+  * Считывает одно число из файла или стандартного потока ввода.
+  * fp открытый файл или стандартный поток stdin
+  * x указатель на переменную для сохранения расхода
+  * return 1, если запись корректная;
+  *        -1, если запись содержит ошибку;
+  *         0, если достигнут конец потока
+  */
+int read_stream_value(FILE* fp, double* x)
+{
+    int result; /* Результат выполнения fscanf */
+    int extra_characters = 0; /* Признак наличия лишних символов */
+    char ch; /* Очередной считанный символ */
+
+    result = fscanf(fp, " %lf", x);
+
+    if (result == EOF)
+    {
+        return 0;
+    }
+
+    if (result != 1)
+    {
+        while (fscanf(fp, "%c", &ch) == 1 && ch != '\n')
+        {
+        }
+
+        return -1;
+    }
+
+    while (fscanf(fp, "%c", &ch) == 1 && ch != '\n')
+    {
+        if (ch != ' ' && ch != '\t' && ch != '\r')
+        {
+            extra_characters = 1;
+        }
+    }
+
+    if (extra_characters == 1 || is_valid_value(*x) == 0)
+    {
+        return -1;
+    }
+
+    return 1;
+}
+
+/*
+ * Обновляет текущую и максимальную серии значений ниже порога Q0.
+ * ctrl результат проверки порога (1 - ниже Q0, 0 - не ниже Q0)
+ * current указатель на переменную с текущей длиной серии
+ * max указатель на переменную с максимальной длиной серии
+ */
+void update_streak(int ctrl, int* current, int* max)
+{
+    if (ctrl == 1)
+    {
+        (*current)++;
+
+        if (*current > *max)
+        {
+            *max = *current;
+        }
+    }
+    else
+    {
+        *current = 0;
+    }
+}
+
+/*
+ * Выводит результат одного измерения в едином формате.
+ * x расход жидкости (мл/с)
+ * q рассчитанное значение индикатора Q
+ * ctrl признак нахождения значения ниже порога Q0
+ * state текущее состояние контролируемого процесса
+ */
+void print_measurement(double x, double q, int ctrl, State state)
+{
+    printf("X = %.2lf мл/с -> Q = %.2lf | Ниже Q0: %s | Состояние: %s\n", x, q, ctrl ? "ДА" : "НЕТ", state_to_string(state));
+}
+
+/*
+ * Выполняет ручной ввод показаний расхода и расчёт индикатора Q.
+ * Данные обрабатываются последовательно без использования массивов.
  */
 void run_manual(void)
 {
-    int n;                       // Количество измерений
-    int i;                       // Счётчик цикла
-    int ctrl;                    // Результат проверки значения Q относительно Q0
-    int current_streak = 0;      // Текущая серия значений ниже порога
-    int max_streak = 0;          // Максимальная серия таких значений
-    double q0;                   // Установленный пользователем порог
-    double x[MAX_N];             // Массив исходных значений расхода
-    double q[MAX_N];             // Массив рассчитанных значений индикатора
-    const char* state;           // Название состояния процесса
+    int n; /* Количество показаний расхода для обработки */
+    int i; /* Счётчик обработанных показаний */
+    int ctrl; /* Результат проверки значения Q относительно Q0 */
+
+    int current_streak = 0; /* Текущая длина серии значений ниже Q0 */
+    int max_streak = 0; /* Максимальная длина серии значений ниже Q0 */
+
+    double q0; /* Установленный пороговый уровень индикатора */
+    double x; /* Текущее введённое значение расхода жидкости */
+    double q; /* Рассчитанное значение индикатора процесса Q */
+
+    State state; /* Состояние контролируемого процесса */
 
     printf("Введите количество тестовых значений (1-%d): ", MAX_N);
+
     if (scanf("%d", &n) != 1)
     {
         printf("Ошибка ввода количества значений!\n");
+        clear_stdin_line();
         return;
     }
+
+    clear_stdin_line();
+
     if (n < 1 || n > MAX_N)
     {
         printf("Ошибка: количество значений должно быть от 1 до %d.\n", MAX_N);
@@ -28,173 +194,130 @@ void run_manual(void)
     }
 
     printf("Введите порог Q0 (например, %.1f): ", DEFAULT_Q0);
-    if (scanf("%lf", &q0) != 1)
+
+    if (read_value(&q0)==0)
     {
         printf("Ошибка ввода порога Q0!\n");
         return;
     }
 
-    if (read_data(x, n) == 0)
+    if (q0 <= 0.0)
     {
-        printf("Ошибка ввода данных!\n");
+        printf("Ошибка: порог Q0 должен быть больше нуля.\n");
         return;
     }
 
-    printf("\nРезультаты расчёта и контроля:\n");
+    printf("\nПотоковый расчёт и контроль:\n");
+
     for (i = 0; i < n; i++)
     {
-        q[i] = calc_Q(x[i]);
-        ctrl = check_control(q[i], q0);
-        state = get_state(q[i], q0);
+        printf("Введите расход X[%d] (мл/с): ", i + 1);
 
-        if (ctrl == 1)
+        if (read_value(&x)==0)
         {
-            current_streak++;
-            if (current_streak > max_streak)
-            {
-                max_streak = current_streak;
-            }
-        }
-        else
-        {
-            current_streak = 0;
+            printf("Ошибка ввода данных на шаге %d!\n", i + 1);
+            return;
         }
 
-        printf("\nИзмерение %d:\n", i + 1);
-        printf("Расход X: %.2lf мл/с\n", x[i]);
-        printf("Значение Q: %.2lf\n", q[i]);
-        if (ctrl == 1)
-        {
-            printf("Значение ниже порога Q0 (%.2lf)\n", q0);
-        }
-        else
-        {
-            printf("Значение выше или равно порогу Q0 (%.2lf)\n", q0);
-        }
-        printf("Состояние: %s\n", state);
+        q = calc_Q(x);
+        ctrl = check_control(q, q0);
+        state = get_state(q, q0);
+
+        update_streak(ctrl, &current_streak, &max_streak);
+
+        printf("Измерение %d: ", i + 1);
+        print_measurement(x, q, ctrl, state);
     }
 
     printf("\nМаксимальная серия подряд ниже Q0: %d\n", max_streak);
 }
 
-/**
- * Считывает показания расхода жидкости в массив.
- * x массив для сохранения показаний расхода
- * n количество показаний
- * return 1, если данные введены правильно, иначе 0
- */
-int read_data(double x[], int n)
-{
-    int i;
-    for (i = 0; i < n; i++)
-    {
-        printf("Введите расход X[%d] (мл/с): ", i + 1);
-        if (scanf("%lf", &x[i]) != 1)
-        {
-            return 0;
-        }
-        if (x[i] < 0.0)
-        {
-            printf("Ошибка: расход не может быть отрицательным.\n");
-            return 0;
-        }
-    }
-    return 1;
-}
-
-/**
- * Обрабатывает данные из открытого потока.
+/*
+ * Обрабатывает показания расхода из открытого файла или стандартного потока.
  * fp открытый файл или стандартный поток stdin
  * source название файла или потока
- * q0 установленный порог
- * only_below 1 - только ниже Q0, 0 - все записи
+ * q0 установленный пороговый уровень индикатора
+ * only_below режим вывода (1 - только ниже Q0, 0 - все записи)
+ * Поток внутри функции не закрывается.
  */
 void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
 {
-    char line[MAX_LINE_LEN];       // Хранит текущую прочитанную строку
-    char extra;                    // Проверяет наличие лишних символов после числа
-    double x;                      // Расход из текущей строки
-    double q;                      // Рассчитанное значение индикатора
-    int ctrl;                      // Результат проверки порога
-    int processed = 0;             // Количество корректных записей
-    int current_streak = 0;        // Текущая серия значений ниже порога
-    int max_streak = 0;            // Максимальная серия значений ниже порога
-    int i;
+    double x; /* Текущее считанное значение расхода жидкости */
+    double q; /* Рассчитанное значение индикатора процесса Q */
+
+    int ctrl; /* Результат проверки значения Q относительно порога Q0 */
+    int status; /* Результат чтения очередной записи из потока */
+    int processed = 0; /* Количество успешно обработанных показаний */
+
+    int current_streak = 0; /* Текущая длина серии значений ниже Q0 */
+    int max_streak = 0; /* Максимальная длина серии значений ниже Q0 */
+
+    State state; /* Состояние контролируемого процесса */
 
     printf("\nПотоковая обработка '%s' (Q0 = %.2lf):\n", source, q0);
-    while (fgets(line, MAX_LINE_LEN, fp) != NULL)
+
+    while ((status = read_stream_value(fp, &x)) != 0)
     {
-        /* Удаление символа перехода на новую строку. */
-        for (i = 0; line[i] != '\0'; i++)
+        if (status == -1)
         {
-            if (line[i] == '\n' || line[i] == '\r')
-            {
-                line[i] = '\0';
-                break;
-            }
-        }
-
-        /* Проверка правильности записи. */
-        if (sscanf(line, " %lf %c", &x, &extra) != 1)
-        {
-            printf("Ошибка: некорректная строка '%s' (пропущено).\n", line);
-            continue;
-        }
-
-        /* Проверка расхода. */
-        if (x < 0.0)
-        {
-            printf("Ошибка: расход X = %.2lf < 0 (пропущено).\n", x);
+            printf("Ошибка: некорректная запись в потоке '%s' (пропущена).\n",
+                source);
             continue;
         }
 
         processed++;
+
         q = calc_Q(x);
         ctrl = check_control(q, q0);
-        const char* state = get_state(q, q0);
+        state = get_state(q, q0);
 
-        /* Подсчёт максимальной серии значений ниже Q0. */
-        if (ctrl == 1)
-        {
-            current_streak++;
-            if (current_streak > max_streak)
-            {
-                max_streak = current_streak;
-            }
-        }
-        else
-        {
-            current_streak = 0;
-        }
+        update_streak(ctrl, &current_streak, &max_streak);
 
-        /* Вывод всех записей или только значений ниже Q0. */
         if (only_below == 0 || ctrl == 1)
         {
-            if (ctrl == 1)
-            {
-                printf("X = %.2lf мл/с -> Q = %.2lf | Ниже Q0: ДА | Состояние: %s\n",
-                    x, q, state);
-            }
-            else
-            {
-                printf("X = %.2lf мл/с -> Q = %.2lf | Ниже Q0: НЕТ | Состояние: %s\n",
-                    x, q, state);
-            }
+            print_measurement(x, q, ctrl, state);
         }
+    }
+
+    if (ferror(fp))
+    {
+        printf("Ошибка при чтении потока '%s'.\n", source);
     }
 
     if (processed == 0)
     {
         printf("Поток '%s' не содержит корректных записей.\n", source);
     }
+
     printf("Максимальная серия подряд ниже Q0: %d\n", max_streak);
     printf("Конец обработки.\n");
 }
 
-/**
+/*
+ * Открывает файл, запускает обработку показаний и закрывает файл.
+ * filename имя или путь к файлу
+ * q0 установленный пороговый уровень индикатора
+ * only_below режим вывода (1 - только ниже Q0, 0 - все записи)
+ */
+void process_file(const char* filename, double q0, int only_below)
+{
+    FILE* fp = fopen(filename, "r"); /* Указатель на открытый файл */
+
+    if (fp == NULL)
+    {
+        printf("\nОшибка: не удалось открыть файл '%s'.\n", filename);
+        return;
+    }
+
+    run_file_stream(fp, filename, q0, only_below);
+
+    fclose(fp);
+}
+
+/*
  * Вычисляет индикатор процесса Q по показанию расхода X.
  * X расход жидкости (мл/с), X >= 0
- * return значение индикатора Q
+ * return рассчитанное значение индикатора Q
  */
 double calc_Q(double X)
 {
@@ -212,40 +335,55 @@ double calc_Q(double X)
     }
 }
 
-/**
- * Проверяет, находится ли значение Q ниже порога Q0.
+/*
+ * Проверяет, находится ли значение Q ниже установленного порога Q0.
  * Q_i текущее значение индикатора
  * Q0 установленный порог
  * return 1, если Q_i < Q0, иначе 0
  */
 int check_control(double Q_i, double Q0)
 {
-    if (Q_i < Q0)
-    {
-        return 1;
-    }
-    else
-    {
-        return 0;
-    }
+    return (Q_i < Q0) ? 1 : 0;
 }
 
-/**
- * Определяет состояние процесса по значению Q.
+/*
+ * Определяет состояние контролируемого процесса по значению Q.
  * Q_i текущее значение индикатора
  * Q0 установленный порог
- * return название состояния процесса
+ * return состояние процесса (STATE_ALARM, STATE_WARNING или STATE_NORMAL)
  */
-const char* get_state(double Q_i, double Q0)
+State get_state(double Q_i, double Q0)
 {
     if (Q_i < Q0 * 0.8)
     {
-        return "ТРЕВОГА";
+        return STATE_ALARM;
     }
 
     if (Q_i < Q0)
     {
-        return "ПРЕДУПРЕЖДЕНИЕ";
+        return STATE_WARNING;
     }
-    return "НОРМА";
+
+    return STATE_NORMAL;
+}
+
+/*
+ * Преобразует значение перечисления State в читаемую строку.
+ * s состояние контролируемого процесса
+ * return строковое представление состояния
+ */
+const char* state_to_string(State s)
+{
+    switch (s)
+    {
+    case STATE_ALARM:
+        return "ТРЕВОГА";
+
+    case STATE_WARNING:
+        return "ПРЕДУПРЕЖДЕНИЕ";
+
+    case STATE_NORMAL:
+    default:
+        return "НОРМА";
+    }
 }
