@@ -158,7 +158,7 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 ### 2. Ручной ввод данных (`run_manual`)
 
 - запрашивает количество измерений;
-- проверяет допустимый диапазон (`1..MAX_N`);
+- проверяет допустимый диапазон (`1...MAX_N`);
 - запрашивает пороговое значение $Q_0$ через `read_value` и проверяет $Q_0 > 0.0$;
 - считывает показания расхода последовательно через `read_value` без использования массивов;
 - вычисляет значение $Q$ для каждого измерения;
@@ -191,16 +191,16 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 
 ### 6. Чтение из стандартного потока
 
-Ввод показаний через `stdin` с выбором режима вывода (все корректные записи или только записи с $Q < Q_0$). Ввод завершается нажатием `Ctrl+Z` в Windows или `Ctrl+D` в Linux.
+Ввод показаний через `stdin` с выбором режима вывода (все корректные записи или только записи с $Q < Q_0$).
 
 ---
 
 ## Блок-схемы
-### Алгоритм рассчета:
+### Алгоритм расчёта:
 
 <img width="480" height="782" alt="{CE539B40-6067-412C-8F7F-1D9EE7A5AA7B}" src="https://github.com/user-attachments/assets/38ab6288-15e3-4e36-98d0-b4b419ffb18c" />
 
-[Ссылка](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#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)
+[Ссылка на блок-схему](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#R7Vzpb6M4FP9rkHZXaoXNlXzM0e7sMbsddaSZ7jc3OIm3BCLHaZP568cGm4BJmwsaSKmqCD8fz+D3e5cNhjWYrcYkwIZ1Y5g9A5ri3xr4BE0omvFCiGa8cmhAaAxNoweMITA6MP41BaWf/A7j305MdxP6FRCdoEn8pD9Zu+z/zhjNvoHegzf678/OfSBaZDkr/rPV7xTNp58jH/M2pr9KhnDtTjKmv5aErmQyoYpNhnBPfsi5A1NSl8THi1xDFkUBI/M8cRSFIR6xHA1RGr3km42jIM91jia4QLgfoaBI/UZ8Nk2oHeht6J8wmUwVZ+B2k5oZUo3lnSymyI9eMqTiY1QPk0YRe7V688QHOAgyyyX5GPD28L7pbVIcstOHYw/r2xv2dfLX53AVDv6hveFtcLWFhyQt2Fo9bz4OX1pe6L9MCcP3czQSNS9cuDhtymYBLwF+yR/nHP8RLrh4SApHRTCIgojyciCW5MpH9OkXA1q38Z8BB+n1r2IERqMnvL2HGf8lPZJr0WMcheyQ9sndPaNgmUFkd6hQyJHnZRDZj39vDOgG/PH0ffLMLycsHichPVKdwlcn1y7mhynDq8wDfnv5MgjG0QwzuublaUamO1ISXjbyD5R0SDZpG4lySxaRRN8kHXlfkeJtpFSVI3xwH+GLZYpf8lYoCHAQxSrV6s8xJXz+mOp1d5uKY+R1hZXGA0fJI+KNQt52xO8pnoNYesKVV09WzIjvi5uLJfcWzUggFugTDp6xaCcr1BzgESJ+KOgKkPheO3l3D5d34NRO4K2ENfYL9q2IgGhJR3i35s6q6dDvCesqhC9AiwUZ5aWdRsvQx2J+plhaPEbLgP2NHnHQR6OnSVytxCYxwf1A1N4h3yfhJO4HTfsoVOAVYd/FCNeOLD3IWYnr4UpOKi6sZaGoqU+XIyUTFAeIkef8MmSE6y3Z2WcKm4ncRYQvbSqlllLDUkphV+OULLzstZ+g7mJp7wAGQ3SC2REsJULSZ/3eeLL3MSB0Gs0el4tjrMHH1f5oJh5OrN65tFi3tTMIWxwgRVJib2pIUzCojz1wSrQH8OLtAX8kdJ3pJIoP2bpNt7iUtyOJktutTC7N3kANBTqnCuyNzlI3cY21N26JeLUbiVeQQesGu/X136RImtc27LjlQIyvEVpnxpkLOV4cNsqr2LFVjk1hRxm1Q1HJ2ycTPQnK+nRSaFenPXaybKz2UDcm06LoUQHfLGqRt9RPVmVwTRRrgLym2N8LpXhBfsiZCMxKYeaDO33DGXIKCaeYEvYVr8TUMl4rHKSeqryM5wUH3M9j/3IvmzDRKFZB/Yj6mCYKJ0dK8reKpKkxOHhLyclOqXY7SSOWmUV0ZHa/NL93q7JLNRvwuiVptg0W1UjReLzATYOZ28KsSpgdCpVTYHnhMFMbcnmL53TzfJoIQq+ItTYzc3JmZksWRkvWADObrdETMc3L4Xh5aBScwfPncDofPiZUgd8+MWHFORzQqVXQCZyu04CgE+qZ0vMGnWm+SJ9OdUFnunRKz+ib5Y0NOrsnOsOd1hmud8xpy9Mq7+IGX5nXLrCsHFbUzkMbfcYWyGsBd9nR5wUCTjLzujk+nsankXDc64Bje8bs/WPZLwnQBu5vPITtqzjvDOfG9A0HW9XXJ8YEsMQg02tkkHnIxmPVQSaoQ5BZ64jS1vM2Cof12Ma0VcD7ftuY9sVElMBqTWp9TaowpkrUznEIWwN+HY2p/eGNaZ0ytlZrTHeYEv3I+JmNqeW+Mp0KTxTqLC/mRKHasGiNaWtMC8YUaC9uFHYlzm9M1Yxb+a2b/FLMljTktC+1cQYdr37yC0p0BsGW3H0TvMGj3sHI+YIb1/A0b1AJUC3276/MaxM4dgM8RH0D31Xl83iIQA8Cq3/HUWfpQI1lYz1EWGbuV0VbH0JDVRKv1k5DwbKOpb5rDOuo8pliWC0761SfENbfiis4Q83VUKV+1uCjfNegcZrG8ppwllHfeTqzK2RrIXwB9RXsPGksXV23NVfR7PW9h/ZrVU046L8rV+DqWeUa5ArKfP1b3X5r5xSqa2HnuEPtqtM21dm5ErS8/lEft3rDorP0dIjWyLDEbV75ZKPitvk2ZrZNXKu+3JlUyA6bL3z+BA==)
 
 ### Алгоритм контроля и определения состояния:
 
@@ -218,4 +218,147 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 
 ## Пример работы программы
 
+### Главное меню 
+```text
+Мониторинг: Линия розлива - расход жидкости (Вариант 23)
 
+Выберите действие:
+1 - Ручной ввод и полный расчёт
+2 - Чтение из файла: вывести все записи
+3 - Чтение из файла: вывести только ниже порога Q0
+4 - Чтение из стандартного потока
+5 - Настроить файл и порог Q0
+0 - Выход
+```
+
+### Ручной ввод и полный расчёт
+```text
+Ваш выбор: 1
+Введите количество тестовых значений (1-100): 5
+Введите порог Q0 (например, 100,0): 83
+
+Потоковый расчёт и контроль:
+Введите расход X[1] (мл/с): 4
+Измерение 1: X = 4,00 мл/с -> Q = 11,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+Введите расход X[2] (мл/с): 355
+Измерение 2: X = 355,00 мл/с -> Q = 283,00 | Ниже Q0: НЕТ | Состояние: НОРМА
+Введите расход X[3] (мл/с): 12
+Измерение 3: X = 12,00 мл/с -> Q = 23,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+Введите расход X[4] (мл/с): 34
+Измерение 4: X = 34,00 мл/с -> Q = 56,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+Введите расход X[5] (мл/с): 82
+Измерение 5: X = 82,00 мл/с -> Q = 112,00 | Ниже Q0: НЕТ | Состояние: НОРМА
+
+Максимальная серия подряд ниже Q0: 2
+```
+
+
+### Чтение из файла: вывести все записи
+```text
+Ваш выбор: 2
+
+Потоковая обработка 'data.txt' (Q0 = 100,00):
+X = 10,00 мл/с -> Q = 20,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+X = 25,50 мл/с -> Q = 43,25 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+X = 49,90 мл/с -> Q = 79,85 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+X = 50,00 мл/с -> Q = 80,00 | Ниже Q0: ДА | Состояние: ПРЕДУПРЕЖДЕНИЕ
+X = 75,00 мл/с -> Q = 105,00 | Ниже Q0: НЕТ | Состояние: НОРМА
+X = 99,50 мл/с -> Q = 129,50 | Ниже Q0: НЕТ | Состояние: НОРМА
+X = 100,00 мл/с -> Q = 130,00 | Ниже Q0: НЕТ | Состояние: НОРМА
+X = 140,00 мл/с -> Q = 154,00 | Ниже Q0: НЕТ | Состояние: НОРМА
+Ошибка: некорректная запись в потоке 'data.txt' (пропущена).
+Ошибка: некорректная запись в потоке 'data.txt' (пропущена).
+Ошибка: некорректная запись в потоке 'data.txt' (пропущена).
+Максимальная серия подряд ниже Q0: 4
+Конец обработки.
+```
+
+
+### Чтение из файла: вывести только ниже порога Q0
+```text
+Ваш выбор: 3
+
+Потоковая обработка 'data.txt' (Q0 = 100,00):
+X = 10,00 мл/с -> Q = 20,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+X = 25,50 мл/с -> Q = 43,25 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+X = 49,90 мл/с -> Q = 79,85 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+X = 50,00 мл/с -> Q = 80,00 | Ниже Q0: ДА | Состояние: ПРЕДУПРЕЖДЕНИЕ
+Ошибка: некорректная запись в потоке 'data.txt' (пропущена).
+Ошибка: некорректная запись в потоке 'data.txt' (пропущена).
+Ошибка: некорректная запись в потоке 'data.txt' (пропущена).
+Максимальная серия подряд ниже Q0: 4
+Конец обработки.
+```
+
+
+### Чтение из стандартного поток
+```text
+Ваш выбор: 4
+
+Выберите режим вывода:
+1 - Вывести все записи
+2 - Вывести только записи ниже Q0
+Ваш выбор: 1
+
+Введите показания расхода, каждое с новой строки.
+Для завершения ввода нажмите Ctrl+Z (Windows) или Ctrl+D (Linux).
+
+Потоковая обработка 'stdin' (Q0 = 100,00):
+53
+X = 53,00 мл/с -> Q = 83,00 | Ниже Q0: ДА | Состояние: ПРЕДУПРЕЖДЕНИЕ
+234
+X = 234,00 мл/с -> Q = 210,40 | Ниже Q0: НЕТ | Состояние: НОРМА
+123
+X = 123,00 мл/с -> Q = 143,80 | Ниже Q0: НЕТ | Состояние: НОРМА
+-9
+Ошибка: некорректная запись в потоке 'stdin' (пропущена).
+6
+X = 6,00 мл/с -> Q = 14,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+34
+X = 34,00 мл/с -> Q = 56,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+664
+X = 664,00 мл/с -> Q = 468,40 | Ниже Q0: НЕТ | Состояние: НОРМА
+234
+X = 234,00 мл/с -> Q = 210,40 | Ниже Q0: НЕТ | Состояние: НОРМА
+```
+```text
+Выберите режим вывода:
+1 - Вывести все записи
+2 - Вывести только записи ниже Q0
+Ваш выбор: 2
+
+Введите показания расхода, каждое с новой строки.
+Для завершения ввода нажмите Ctrl+Z (Windows) или Ctrl+D (Linux).
+
+Потоковая обработка 'stdin' (Q0 = 100,00):
+44
+X = 44,00 мл/с -> Q = 71,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+123
+412
+124
+32
+X = 32,00 мл/с -> Q = 53,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+7
+X = 7,00 мл/с -> Q = 15,50 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+77
+55
+X = 55,00 мл/с -> Q = 85,00 | Ниже Q0: ДА | Состояние: ПРЕДУПРЕЖДЕНИЕ
+44
+X = 44,00 мл/с -> Q = 71,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+3
+X = 3,00 мл/с -> Q = 9,50 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+34
+X = 34,00 мл/с -> Q = 56,00 | Ниже Q0: ДА | Состояние: ТРЕВОГА
+56
+X = 56,00 мл/с -> Q = 86,00 | Ниже Q0: ДА | Состояние: ПРЕДУПРЕЖДЕНИЕ
+```
+
+### Настроить файл и порог Q0
+```text
+Ваш выбор: 5
+Файл: 1 - data.txt, 2 - указать свой: 1
+
+Порог Q0: 1 - по умолчанию (100,0), 2 - ввести свой: 2
+Введите порог Q0: 66
+Новый порог Q0 установлен: 66,00
+```
