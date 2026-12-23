@@ -151,20 +151,34 @@ void print_measurement(double x, double q, int ctrl, State state)
 
 /*
  * Выполняет ручной ввод показаний расхода и расчёт индикатора Q.
+ * Дополнительно вычисляет статистические характеристики последовательности.
  * Данные обрабатываются последовательно без использования массивов.
  */
 void run_manual(void)
 {
-    int n; /* Количество показаний расхода для обработки */
+    int n; /* Количество показаний расхода */
     int i; /* Счётчик обработанных показаний */
     int ctrl; /* Результат проверки значения Q относительно Q0 */
 
     int current_streak = 0; /* Текущая длина серии значений ниже Q0 */
     int max_streak = 0; /* Максимальная длина серии значений ниже Q0 */
 
+    int count = 0; /* Количество обработанных значений для статистики */
+    int direction = 0; /* Текущее направление изменения последовательности */
+    int previous_direction = 0; /* Предыдущее ненулевое направление */
+    int changes = 0; /* Количество смен направления */
+
     double q0; /* Установленный пороговый уровень индикатора */
-    double x; /* Текущее введённое значение расхода жидкости */
-    double q; /* Рассчитанное значение индикатора процесса Q */
+    double x; /* Текущее введённое значение расхода */
+    double q; /* Рассчитанное значение индикатора Q */
+
+    double mean = 0.0; /* Среднее значение */
+    double m2 = 0.0; /* Сумма квадратов отклонений от среднего */
+    double min = 0.0; /* Минимальное значение последовательности */
+    double max = 0.0; /* Максимальное значение последовательности */
+    double previous_x = 0.0; /* Предыдущее значение расхода */
+    double delta; /* Разность текущего значения и среднего */
+    double delta2; /* Вспомогательная разность для расчёта дисперсии */
 
     State state; /* Состояние контролируемого процесса */
 
@@ -187,7 +201,7 @@ void run_manual(void)
 
     printf("Введите порог Q0 (например, %.1f): ", DEFAULT_Q0);
 
-    if (read_value(&q0)==0)
+    if (read_value(&q0) == 0)
     {
         printf("Ошибка ввода порога Q0!\n");
         return;
@@ -205,7 +219,7 @@ void run_manual(void)
     {
         printf("Введите расход X[%d] (мл/с): ", i + 1);
 
-        if (read_value(&x)==0)
+        if (read_value(&x) == 0)
         {
             printf("Ошибка ввода данных на шаге %d!\n", i + 1);
             return;
@@ -217,12 +231,94 @@ void run_manual(void)
 
         update_streak(ctrl, &current_streak, &max_streak);
 
+        /* Расчёт статистики */
+        count++;
+
+        if (count == 1)
+        {
+            min = x;
+            max = x;
+            mean = x;
+        }
+        else
+        {
+            if (x < min)
+            {
+                min = x;
+            }
+
+            if (x > max)
+            {
+                max = x;
+            }
+
+            delta = x - mean;
+            mean = mean + delta / count;
+            delta2 = x - mean;
+            m2 = m2 + delta * delta2;
+
+            /* Определение направления изменения последовательности */
+            if (x > previous_x)
+            {
+                direction = 1;
+            }
+            else if (x < previous_x)
+            {
+                direction = -1;
+            }
+            else
+            {
+                direction = 0;
+            }
+
+            if (direction != 0)
+            {
+                if (previous_direction != 0 && direction != previous_direction)
+                {
+                    changes++;
+                }
+
+                previous_direction = direction;
+            }
+        }
+
+        previous_x = x;
+
         printf("Измерение %d: ", i + 1);
         print_measurement(x, q, ctrl, state);
     }
 
     printf("\nМаксимальная серия подряд ниже Q0: %d\n", max_streak);
+
+    print_statistics(count, mean, min, max, m2, changes);
 }
+
+
+/*
+ * Выводит статистические характеристики последовательности.
+ * count количество обработанных значений
+ * mean среднее значение
+ * min минимальное значение
+ * max максимальное значение
+ * m2 сумма квадратов отклонений от среднего
+ * changes количество смен направления
+ */
+void print_statistics(int count, double mean, double min,
+    double max, double m2, int changes)
+{
+    if (count == 0)
+    {
+        printf("\nНет данных для расчёта статистики.\n");
+        return;
+    }
+
+    printf("\nСтатистика:\n");
+    printf("Среднее значение: %.2lf\n", mean);
+    printf("Размах: %.2lf\n", max - min);
+    printf("Дисперсия: %.2lf\n", m2 / count);
+    printf("Количество смен направления: %d\n", changes);
+}
+
 
 /*
  * Обрабатывает показания расхода из открытого файла или стандартного потока.
@@ -230,19 +326,32 @@ void run_manual(void)
  * source название файла или потока
  * q0 установленный пороговый уровень индикатора
  * only_below режим вывода (1 - только ниже Q0, 0 - все записи)
+ * Дополнительно вычисляет статистические характеристики последовательности.
  * Поток внутри функции не закрывается.
  */
 void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
 {
-    double x; /* Текущее считанное значение расхода жидкости */
-    double q; /* Рассчитанное значение индикатора процесса Q */
+    double x; /* Текущее считанное значение расхода */
+    double q; /* Рассчитанное значение индикатора Q */
 
-    int ctrl; /* Результат проверки значения Q относительно порога Q0 */
-    int status; /* Результат чтения очередной записи из потока */
+    double mean = 0.0; /* Среднее значение */
+    double m2 = 0.0; /* Сумма квадратов отклонений от среднего */
+    double min = 0.0; /* Минимальное значение */
+    double max = 0.0; /* Максимальное значение */
+    double previous_x = 0.0; /* Предыдущее значение расхода */
+    double delta; /* Разность текущего значения и среднего */
+    double delta2; /* Вспомогательная разность для расчёта дисперсии */
+
+    int ctrl; /* Результат проверки значения Q относительно Q0 */
+    int status; /* Результат чтения очередной записи */
     int processed = 0; /* Количество успешно обработанных показаний */
 
     int current_streak = 0; /* Текущая длина серии значений ниже Q0 */
     int max_streak = 0; /* Максимальная длина серии значений ниже Q0 */
+
+    int direction = 0; /* Текущее направление изменения последовательности */
+    int previous_direction = 0; /* Предыдущее ненулевое направление */
+    int changes = 0; /* Количество смен направления */
 
     State state; /* Состояние контролируемого процесса */
 
@@ -252,7 +361,8 @@ void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
     {
         if (status == -1)
         {
-            printf("Ошибка: некорректная запись в потоке '%s' (пропущена).\n", source);
+            printf("Ошибка: некорректная запись в потоке '%s' (пропущена).\n",
+                source);
             continue;
         }
 
@@ -263,6 +373,58 @@ void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
         state = get_state(q, q0);
 
         update_streak(ctrl, &current_streak, &max_streak);
+
+        /* Расчёт статистики */
+        if (processed == 1)
+        {
+            min = x;
+            max = x;
+            mean = x;
+        }
+        else
+        {
+            if (x < min)
+            {
+                min = x;
+            }
+
+            if (x > max)
+            {
+                max = x;
+            }
+
+            delta = x - mean;
+            mean = mean + delta / processed;
+            delta2 = x - mean;
+            m2 = m2 + delta * delta2;
+
+            /* Определение направления изменения последовательности */
+            if (x > previous_x)
+            {
+                direction = 1;
+            }
+            else if (x < previous_x)
+            {
+                direction = -1;
+            }
+            else
+            {
+                direction = 0;
+            }
+
+            if (direction != 0)
+            {
+                if (previous_direction != 0 &&
+                    direction != previous_direction)
+                {
+                    changes++;
+                }
+
+                previous_direction = direction;
+            }
+        }
+
+        previous_x = x;
 
         if (only_below == 0 || ctrl == 1)
         {
@@ -280,8 +442,10 @@ void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
         printf("Поток '%s' не содержит корректных записей.\n", source);
     }
 
-    printf("Максимальная серия подряд ниже Q0: %d\n", max_streak);
-    printf("Конец обработки.\n");
+    printf("\nМаксимальная серия подряд ниже Q0: %d\n", max_streak);
+
+    print_statistics(processed, mean, min, max, m2, changes);
+
 }
 
 /*

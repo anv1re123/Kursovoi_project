@@ -84,6 +84,17 @@ void update_streak(int ctrl, int* current, int* max);
 void print_measurement(double x, double q, int ctrl, State state);
 
 /*
+ * Выводит статистические характеристики последовательности.
+ * count количество обработанных значений
+ * mean среднее значение
+ * min минимальное значение
+ * max максимальное значение
+ * m2 сумма квадратов отклонений от среднего
+ * changes количество смен направления
+ */
+void print_statistics(int count, double mean, double min, double max, double m2, int changes);
+
+/*
  * Выполняет ручной ввод показаний и расчёт индикатора Q.
  */
 void run_manual(void);
