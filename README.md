@@ -194,6 +194,181 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 [Алгоритм потоковой обработки файла](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#R7R3bcqM49lv2wVXJVtmlC9fHxElmdqZ7Z6Z6tmZ7X1K0TRymsXFjknb661dcxEXCNsbIlgipGTcIpCPg3M/R0QhPl9snz3dH+H4EbkYIxP/h6dxzFqGzJCcrZ0ku3o0QGt2B0Q0c3cGRhZJfELfcpr93ya+VtBtp+xjGnRDw5ml/782I/raenOVf8OazOfvfL9YnP76jDJnCX25/Cp3188dg7pJ7wHybDoE0aKaDzt+yFgBQ2rIIKSBYNHzyfmSzhyBrffHm7qZyYxQEfuStq42zYLVyZ1GlzQnD4Hv1tqfAr0JdOwuXa/g0c3y+9S9vHj2nrRYyi/afXW/xTCFDw06vLB16c/Ykm2dnHnwvNfEvkr7OMAiinZeLdz51fb/0wTI4I/RwfN/8MUN3FZ0+nOfeePqv67fg159+vIbaM/ztCYx1mweSwd1Eb/SFk9e0jg/JXY7vu36QIDa+Xbuht3QjN2Sv/V5cuP3+7EXup7Uzi0f4TlCStD1HS5+cQXKYjP2v1YagVNby5G1dinXxeRi8rOZu/BQgvj8Kg6/uNPCDGKoff+bx3Am/Xo0QBsnfCE3z42vSwyE3rci9M/KEyYxe3TDyCDrdZBeW3nweP+rtU7CKHpyl58eU8bPrv7rxfdkFOiOUnR8zBcIe/Pr7H5K/9P70OL4//QKvjv9CGUfaQCbubktfaT8SlDiBG5DPEb6R8+cSZWh6Ou73gopyHNvSW7LzjFlYOOvjZES8yIduipnkngw5O8Jha8DhAYfLOAzxxNT3orFBzyVCY2NA4wGNy2isMaxYq+IwNuVjxfqAw2rgsOFH8RsP3cqnMb69xFpuMqHxJplhjBT2OkpGAUn7U/ZIKboYzjL+BFnHqbOZOcTyIZc+BquAvZyMQoGQo0XyL/kQ9n1i9ljUBCK/MPm9yQykFFphJunJKemCk1OtZEclA96mA6a21jSdafLIX8Iy3Ow2RGGlJhn5vS0ZaVMKqwzFzmBlwxJKSl5mNvS5eAQ0GR5hmhO9wiUgJC3wgowi+vz2cB/9ufj142q7mv47vLl78Mc1tg3PJ8g4xKR02xH9cRRyPBs4lmZ5GozR/o5iFMEuswaHM+yae68FanF4XKBg5T4RKGgBHgUZiwFpiEHB8UWVrVr8wylod855GniEDF7CmXsYl8uIu5rfxH6OWEr4zmbjzar4WhVBc/fJefGjD84X1791Zl8XyWWKW6kz5NaPr/7uzOfeapH0Q0Brhbfu1ov+G49APlJ69jmbVXx8t80mlZy80ZMV+VilTvHp5/K1oltyRvulLyZywoUb7dEacK2OdSKmUpwLXd+JvNfqZy6h7z7cbDKFYiK/Bx5BnYIObJYOoMXASlEr69eMFA4AxYAFqjEw06/RAmZGhPnrPrduiZuIjCplHRIbxzP9I8XKyULiaZ28InJIdK+1u7qKHc2JPznuSTWpsDi8FsP3cQ3fZ8wThFnUk8/G1hrh0HOw/PKyaaN2DLZFgrLkX3z37/98+DDCD+fTQzCLj5wqDMAEXFIVrreZ26ki+3jkoIq0VUW0XqoivFYAwQVUkdxSUF4XMTqkWU1JmoUlii3o9xDNVii2IODTaJY6HXtGtBpPP5iBJYBoeaOlNwaE+e6Jtq2gxRVROyZaVDKRfbSbnJX89scQtN1Leub9AegcQhhUQUIGpLLU3ChxpW/ugHUYzNzNhjwRyrwCoMZFPHsJ45fySB7Idb6mt4JdXmKu99LZVnqWgRzu7DqrNt1Qm05eK1DOtkWv2bOzWribFj3XofvqBS+bx7kXurPIC2omvd4Xhjs13AZ2BPO4MNyOSNbOCET9o58jCgEpk95r/nPsluV9l7f96Yw60Unsd6WTCDD+Ieyn4sHFhLH4QASyOaAmA1RZ1QM2il73TfeQSlhtIid6KcQx0Vbmj3xkPFFjlo/JQ1zRy5t1oqLwDzBL304MNlx8uYLISt4JKB9c184mjtLk0i8dn4q/aflFpL/b6+tLZ43o1ezIPOlX3swyqHUoKeEQsj9VVPbT54aZFEsNMZAEWOgsyN7422CjZNAh2npStDUThEnEFQoLt1LVrSxDYK7g5RaXlafdU2SWLwUAdhm7oSg+CJK2gsQwZBAkGQaPwQSTv26EC8EC5600zjrm4BtBUkNnfRviBZXeH0HVZWRIUZYgUTwXSZGEkWE9mCDR7KD5KDtpU9MxJ3otvR3hk/vTuZ7GLajKkE9Hm9ilP0s0u8o5YrMJqMu8sgfJFts7XyjXATwP28v9ygyLMMKE/1T5VHN9OXQ33o9sKjHlZ8hOBtdvRzrRVW+91bMbetGf7jaeW0m/RtNcp84Ok3mhKVFoo9+IdeBF8U0JA7wNwrkbpuyu0pSWBaBNDBNF030sNuuU89aT+HE3i0TosqPOVPtaHljoQIZu7smSPIkqxyxbYBxNwdPTxlWNAu2BAoVS4LFUdArF1lMgXXOYrgnsAR1qWH26Q8ZAdz2nux5JPkgZB10U2QfRR30lAwkOJKgeCcI+kKAxaJ8DCSpDgvFjlkkQI7VI0PcfPhnLH+P1H1b018+ftV/+tv6gBQAGChwoUH4KpJYfVUOx3gMKRAMF9pwCe+eBGTMVCcfI7gEh0qDLQIm9pcQeycIxuzxO64MwHCKCAw2qRIOaUaFBA/SABimtDTTYWxrsn0Zq9ZEQB2HYd0LslTDEVRrktltQkQbpyuyBBntLg/0ThnYPCZFatwMhDoSoDCFCAyjto6nPXcueqdGSk3ewkgSORKwk6WlBD8ws9cBFrQ1x6yk0aBwCquwaCnTe2uI7CnS864IeLTeBKa7elzZvAdWr+QYv5d02HtIHqtsTprwRx0NpU87SZjJxI6IHD9xOMvelielX9KZ8ZvelFpz82qUZZ7M8a5GQoljWUZvLYAtO2Ayeyy/xpgsIh8IDZyo8ML5w5QHNNnI0lLfyAJ1hJ8uMKY4rphxWKw/k+uChygOaVdYP4QRAfEBDPKX+rC5ZTQJgqlCSwGAX3LL1AbrXSTmQvSkxh7osSdALXrG/SokMBNu5naejKnrrBhBNUbpeFaM6+3DqUtSp6yTQ4PtUyfd5df/bQ4ebYR1wgFq6oYniAhWCNKtQVPR94mblUwfz7KRduFwi3sOrp/W1dKYZJ1Mub5pRVbWbTbjU9Nurpm6dt2Zb81F2M3JGtzJoXsRlKjQRbZKlTAMxlClewTR6o2Bq560KPgQRWgYREOD88VbSmG7Bnfvwy854q3TbQYc/OKvjHvBCmJqJudueJTkucieBBEZHSGC1BOsxAXG5BKsBQUdWjVDBarKVSduVPmw8vkndjpcR3Abkij3mTyxQcDNpOGZvdhLTTi1iQ3nX4BlSwjPUnSA+4BSyjX37aHSyil9lP5DWZTxUt5TUDSSqxK5JFvXEUDO7oR6hYU9OLorfpJe1oTmQ6opio5ENPbiGT3ENF5uI4rv0RVzWQWxNIN6PzxKYp51uHm0oKasGO/bMdqxpiLVjLbvV+ALtWJNN4BFvx1ps2R11heepS521IcNhsGPr7Vh7sGN3k419hG6glsgfYsKirUfGlLNoQarzWY/cymZlBSDFgiECe9kI7O7wKKqu3kKArqvK79FKEi692SitwEI1K7ayMY9aBUaOb5NfnXbfs+YrH8S+dGBXQ6zxbHFbblqsSL288azDQUCK999Su2aQwKeJQ+vsEtiGfZHAFAf3E3bilk2IMnR83/WDRegsYwlWWq5VuVZax3W8y/fJ27pz6nAdXMDJF1g620fy5K7zVYzwoqG9svDSGdHFLSa22YyCy0suo5GgGvD50vh8SAeuUVSzHvFUSZcnZ1btwSvFzADrkHDnx3gVtLchr2FzVYRV0HTpOqtk0oBXWJdedokQYXaA0n9nz85q4W7yhf+bdTzKLpW+gTJeqKvpUFxz+vRc81q0ckvlRIk/IJ1TbqkKTPkDK5kl4A/oCM32UFiIvpT3oQJrNqoowRMAtQOK8ClruiknH7Tj41RVJmTE0aAA7ZgBCUFvMg2NRnWGyEDeeuO20w2OE6THU31n7qq591pxGt2UnEDlMIdRkkvlPkLkEsXust6KqrSr2VzUEgI2bCmBZOoyuc7ov3NGJunQUSlFsYKBUc4gOEdxAm4tKU966gqHZrlvXUUvurHE+hW9KJlwt/F/hVEUm28P9LZvyWclkwTESp49/nG1vd516ywK/eLuZ3f29XFG5hIG/tW3qoG409ibpa83nne4+HIF44r2ccfywXXt43wDOyzAndONzVk3ny+ho8TAdWWZ6zlM0xoVIM+gyfeRZV1Xl13SXr8L0DFBl4MKQH1m0KfsNAij52ARrBz/vmi9pW6xLB8pRgxGLSj6fQiCdca0/naj6C3zJjkvUXAqS+vYvwVbcL3a5CN8l2lFJ+pHbIZVrWbW0EqmwvR0PahW55FIPTabCNvBsSu7Y/es6sHLek6EYRY4uUpFe72PNweT/s5ewhjN8pDLtDzR9LeIyJy17mudIxYXNV1zgQcnllmReAYtkigRTVtdSjw1c/RlykcwZbKpY/+yrsJ6slwBpYQmvowmB5JdtqqsTU31mWE92VnWk6HEcExsR3EVoet8tEzFEwRZA83E0qmgpmgDbRBXx4ir7kyfjsSVYaggrjBTgvkMy585kKznWV1x1WlFBEU12BJDGLYP6oD8a3byqdKPxsbXRWwexIBklVoVSLbWzdpsq5GeBW3mrh85yVu6S74xAmPyf5r0xkX30+bs3vTkNhvgoaQ6cv2Se9BeKGxKAA+76J8exnEdQKf/TwqCz0iQye20yx+0c9b1r+WUVhF6vI15PZ4qDxkYy57YdlXW23u4YhOu0T0HaORJHkzMk0zMbU5AWZzWffWCl83jVpiVWeMYZTOBbI3FThtJh50tfaL7ZJ1qCuVFbMx9rGIwMY9SHiGbg8pSWff6KgcSM/VjlNVXj6lVcMjCpC4T1RhCGwtTDEPQJGMIOq0hI3WdJKhzkjcvHHSZUkbsHtVnqGMEaVIuBcmWAFaWRUHUoc6iqF9cHhZFa/PJwqNgbjhKzaMYhmDTB7kMf2LVGfG52ixEFUPKe+nhnXn8vNCdRV5QePLiVQo7PVDNmtaDd02Yd62mfAwNnNMgOUuhDE+4vO8CDvt4nyN7I/OllUn8HymNgzLtpb/cKWD71Qx4xlSQmuxFbE+wUcF1frGSBMjeMva7V0ippvbK46qDMpnmxDIHxp4EJlm1XgioGthRBeMay78tjM6qGLOPLD6aznobeHamrnZtdMkFFQ1YtDT+YSULJnbnYXyAGTasqFH7dpEU2TE5h8RIbg5JaRXSCq+XYVeYWT8NBebr5TBQb9hTy20g+sSejtkGQrCShpBELCjeBR6aSGYeRHkAZUEn8qQjABjdAqjTA1vC6IyxcpxVvCLIv2cVd4Laq128LzdrVgEwKz8x+FdV9q+ONTAxNIY+EUOfl/c7URn6vghtXef1TC6V/ZkD/alEf+wqQDPWEUDxBxlalC+VGOEOzQvVKuq3NBXaF3tTy7wAE2gg4emanXg4eqzsc/AFrspHoPrMwGQ+v7rK/btcNVUjc9fFQgaUqR/bxoubBmVEZmUE6BOAKhwcAjSh+bWUphG7EFICJaTLQDQVoaooIfIFopFMgWh1Fo0g1jXGracWILE5mFZvJPawMbv4VKxg5b89Ek5GeGOqDSQKQfKdzGn8HwJJ0bnkylkL7OzKqipb14yrC0loXncZvUNqRu9kkmzGINlaSBlIZ76T0gRkHLEwsYp7ctRjYcsVkXtRWjWmMJImpI/l8rkBZEqdVUS5F9Im2GRIlFqlF8qLZDx2WHwdyzFTZQhiVudXlkvR8oU93EK3XT5RhfX0q+BXoZHYBhUoUnOfXAE5kfU0B6BZ3QIYcynV4iHgjnPjeQgICoZgi34EbOeFXC8jxYgYm5jQLv52ILpAoYYR805MawJsi8wFIKzh3iyspZqfzFsyKBBlSvelXbrO5iV0l+RNXsW7zGYb+GR7FiSb+lyPzhULqfEejdkKOxDLt/4Ud5mOQdFbMe1M1T30lHHnjDnNQ3ygos5c1NidXdUVJFo7su1TjSuJFmnQvHgp+AKYGNQxIbVJpTGhRJO6oS5UP8bAEyZ/0mI39RJRQ4Z5CayjW10WpTfRdfuWALX0iizrbU3Sz9JpkwZVqS9dN6yghKohx0rafKya4r1MbnhubVBuRlmNRNZHl0vhKcNRTI1pFa0+eTMIJfKwLJ1NB1ZCkbGoDO/IZciOX2wILgoA0i/qkcTMZm2W+Oi/BtjttOzehP9xlzlBahYblchW1GVKCQITqEMV6iFzxTbbFRttPv5liy2T56tOh/VcCcjsZd9Ab5xlerPE3p5ZovyqXzAYfxIbdE2qme7gUfIYdHqXmYaq7u6nbjgJQhUyAVlJBQECFxXWF6iPyNuEiIGprLimb7ObHULVdAq1slfE7BBqSLY5gmXSzTOkZlIm432FHeeRseMb7Xhg8/nDdpl2neVaY2Y+4ref4UBKHJtL7gmDWFHm7qDQiBXz/DGYu9VRkqtENU+TzJILWQdisrhpy/8B)
 
 ---
+## КТ4: Статистическая обработка последовательности
+
+Статистическая обработка реализована в функциях `run_manual()` и `run_file_stream()`. Расчёты выполняются последовательно, по одному показанию за раз, без сохранения всей последовательности в массив.
+
+Все статистические характеристики рассчитываются по исходным значениям расхода ($X$).
+
+### 1. Рассчитываемые статистические характеристики
+
+**Среднее арифметическое**
+
+Среднее значение последовательности определяется по формуле:
+
+$$
+\overline{X} = \frac{1}{n}\sum_{i=1}^{n}X_i
+$$
+
+В программе среднее обновляется после поступления каждого нового показания. Для этого используются переменные `mean`, `delta` и количество обработанных значений (`count` в ручном режиме и `processed` при потоковой обработке).
+
+**Размах**
+
+Размах показывает разницу между максимальным и минимальным значениями последовательности:
+
+$$
+R = X_{\max} - X_{\min}
+$$
+
+Минимальное и максимальное значения хранятся в переменных `min` и `max`. При поступлении нового показания программа сравнивает его с текущими границами последовательности и при необходимости обновляет их.
+
+**Дисперсия**
+
+Дисперсия характеризует степень разброса значений относительно среднего:
+
+$$
+D = \frac{1}{n}\sum_{i=1}^{n}(X_i-\overline{X})^2
+$$
+
+Для потокового вычисления используется накопительная переменная `m2`. После поступления каждого нового значения обновляются среднее и сумма квадратов отклонений:
+
+- `delta = x - mean` — отклонение нового значения от предыдущего среднего;
+- `mean = mean + delta / count` — обновление среднего;
+- `delta2 = x - mean` — отклонение нового значения от обновлённого среднего;
+- `m2 = m2 + delta * delta2` — накопление суммы для расчёта дисперсии.
+
+В конце обработки дисперсия определяется делением `m2` на количество обработанных значений.
+
+В программе рассчитывается дисперсия всей обработанной последовательности, поэтому используется деление на \(n\), а не на \(n-1\).
+
+**Количество смен направления изменения последовательности**
+
+Направление изменения определяется сравнением текущего показания с предыдущим:
+
+- `1` — последовательность возрастает;
+- `-1` — последовательность убывает;
+- `0` — соседние значения равны.
+
+Для определения смен направления используются переменные `direction` и `previous_direction`.
+
+Если текущее ненулевое направление отличается от предыдущего ненулевого направления, счётчик `changes` увеличивается на единицу.
+
+Равные соседние значения не считаются сменой направления и не изменяют последнее сохранённое ненулевое направление.
+
+### 2. Переменные статистической обработки
+
+| Переменная | Назначение |
+| :--- | :--- |
+| `count` / `processed` | Количество корректно обработанных показаний |
+| `mean` | Текущее среднее значение последовательности |
+| `min` | Минимальное значение |
+| `max` | Максимальное значение |
+| `m2` | Накопленная сумма для расчёта дисперсии |
+| `delta`, `delta2` | Вспомогательные переменные для расчёта среднего и дисперсии |
+| `previous_x` | Предыдущее показание расхода |
+| `direction` | Направление текущего изменения |
+| `previous_direction` | Последнее ненулевое направление |
+| `changes` | Количество смен направления |
+
+### 3. Последовательность статистической обработки
+
+Для каждого корректного показания \(X\) выполняются следующие действия:
+
+1. Считывание и проверка входного значения.
+2. Увеличение счётчика обработанных показаний.
+3. Инициализация статистических переменных при обработке первого значения.
+4. Обновление минимального и максимального значений.
+5. Пересчёт среднего значения.
+6. Накопление суммы квадратов отклонений для расчёта дисперсии.
+7. Определение направления изменения последовательности.
+8. Проверка смены направления и обновление счётчика `changes`.
+9. Сохранение текущего показания в `previous_x` для последующего сравнения.
+
+После завершения обработки вызывается функция `print_statistics()`, которая выводит рассчитанные статистические характеристики.
+
+### 4. Особенности реализации
+
+- Статистика рассчитывается по всем корректным показаниям расхода \(X\).
+- Некорректные записи, отрицательные и неконечные значения не участвуют в статистической обработке.
+- В режиме вывода только значений с \(Q < Q_0\) статистика рассчитывается по всей последовательности корректных показаний. Параметр `only_below` влияет только на отображение отдельных измерений.
+- При ручном вводе ошибка во время обработки очередного показания приводит к завершению функции `run_manual()`.
+- Если поток не содержит корректных записей, программа сообщает об отсутствии данных и не выполняет расчёт среднего и дисперсии.
+- Дополнительный массив для хранения последовательности не используется. Для вычислений достаточно текущего и предыдущего показаний и нескольких накопительных переменных.
+
+### 5. Пример расчёта статистики
+
+Для проверки статистической обработки рассмотрим последовательность показаний:
+
+\[
+X = (2,\ 5,\ 8,\ 4,\ 1,\ 3)
+\]
+
+Количество значений:
+
+\[
+n = 6
+\]
+
+Среднее арифметическое:
+
+\[
+\overline{X} = \frac{2+5+8+4+1+3}{6}
+= \frac{23}{6} \approx 3.83
+\]
+
+Минимальное и максимальное значения:
+
+\[
+X_{\min}=1,\qquad X_{\max}=8
+\]
+
+Размах:
+
+\[
+R=8-1=7
+\]
+
+Дисперсия:
+
+\[
+D=\frac{
+(2-3.8333)^2+
+(5-3.8333)^2+
+(8-3.8333)^2+
+(4-3.8333)^2+
+(1-3.8333)^2+
+(3-3.8333)^2
+}{6}
+\]
+
+\[
+D \approx 5.81
+\]
+
+Количество смен направления:
+
+- \(2 \rightarrow 5 \rightarrow 8\) — возрастание;
+- \(8 \rightarrow 4 \rightarrow 1\) — смена на убывание;
+- \(1 \rightarrow 3\) — смена на возрастание.
+
+Итого — две смены направления.
+
+| Статистический показатель | Результат |
+| :--- | :---: |
+| Количество значений | 6 |
+| Среднее арифметическое | 3.83 |
+| Минимальное значение | 1.00 |
+| Максимальное значение | 8.00 |
+| Размах | 7.00 |
+| Дисперсия | 5.81 |
+| Количество смен направления | 2 |
+
+### 6. Алгоритм статистической обработки
+
+Статистические показатели рассчитываются непосредственно во время обработки последовательности. После завершения чтения файла программа выводит максимальную серию значений ниже порога и итоговые статистические характеристики.
+
+Открытие и закрытие файла выполняется в функции `process_file()`, а чтение, обработка показаний и расчёт статистики — в функции `run_file_stream()`.
+
 
 ## Пример работы программы
 
