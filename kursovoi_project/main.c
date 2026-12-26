@@ -7,21 +7,25 @@
 /*
  * Главная функция программы.
  * Выводит меню, получает выбор пользователя и запускает нужный режим.
- * return 0 при успешном завершении программы
+ * После завершения мониторинга запускает статистическую обработку.
+ * return 0 при успешном завершении программы.
  */
 int main(void)
 {
     setlocale(LC_ALL, "RUS");
+    setlocale(LC_NUMERIC, "C");   // дробные числа пишутся с точкой
 
     int choice = -1; /* Выбранный пользователем пункт главного меню */
     int file_choice; /* Выбор файла или режима вывода */
     int q0_choice; /* Выбор способа установки порога Q0 */
     int valid_input; /* Признак корректности выбора пункта меню */
+    int n = 0; /* Количество сохранённых значений Q */
 
-    char filename[MAX_NAME_LEN] = DEFAULT_FILE; /* Имя файла для чтения данных */
+    char filename[MAX_NAME_LEN] = DEFAULT_FILE; /* Имя файла для чтения */
 
-    double q0 = DEFAULT_Q0; /* Текущее установленное пороговое значение */
-    double new_q0; /* Новое значение порога, вводимое пользователем */
+    double q0 = DEFAULT_Q0; /* Текущее пороговое значение */
+    double new_q0; /* Новое значение порога */
+    double q_values[MAX_N]; /* Массив рассчитанных значений Q */
 
     printf("Мониторинг: Линия розлива — расход жидкости (Вариант 23)\n");
 
@@ -59,18 +63,27 @@ int main(void)
         switch (choice)
         {
         case 1:
-            /* Запуск режима ручного ввода показаний */
-            run_manual();
+            /* Ручной ввод показаний и сохранение значений Q */
+            if (run_manual(q_values, &n) == 1)
+            {
+                print_statistics(q_values, n);
+            }
             break;
 
         case 2:
             /* Чтение файла и вывод всех корректных записей */
-            process_file(filename, q0, 0);
+            if (process_file(filename, q0, 0, q_values, &n) == 1)
+            {
+                print_statistics(q_values, n);
+            }
             break;
 
         case 3:
             /* Чтение файла и вывод только записей ниже порога Q0 */
-            process_file(filename, q0, 1);
+            if (process_file(filename, q0, 1, q_values, &n) == 1)
+            {
+                print_statistics(q_values, n);
+            }
             break;
 
         case 4:
@@ -98,10 +111,14 @@ int main(void)
             printf("\nВведите показания расхода, каждое с новой строки.\n");
             printf("Для завершения ввода нажмите Ctrl+Z (Windows) или Ctrl+D (Linux).\n");
 
-            /* Обработка данных из стандартного потока stdin */
-            run_file_stream(stdin, "stdin", q0, file_choice == 2 ? 1 : 0);
+            /* Обработка стандартного потока и сохранение значений Q */
+            run_file_stream(stdin, "stdin", q0,
+                file_choice == 2 ? 1 : 0, q_values, &n);
 
-            /* Сбрасывает признак конца потока stdin */
+            /* Статистическая обработка после завершения мониторинга */
+            print_statistics(q_values, n);
+
+            /* Сбрасывает признак конца стандартного потока */
             clearerr(stdin);
             break;
 
@@ -148,7 +165,7 @@ int main(void)
 
             /* Выбор способа установки порога Q0 */
             printf("\nПорог Q0: 1 - по умолчанию (%.1f), 2 - ввести свой: ",
-                   DEFAULT_Q0);
+                DEFAULT_Q0);
 
             if (scanf("%d", &q0_choice) == 1)
             {
@@ -165,7 +182,7 @@ int main(void)
                     /* Ввод нового порогового значения */
                     printf("Введите порог Q0: ");
 
-                    if (read_value(&new_q0) && new_q0 > 0.0)
+                    if (read_value(&new_q0) == 1 && new_q0 > 0.0)
                     {
                         q0 = new_q0;
                         printf("Новый порог Q0 установлен: %.2lf\n", q0);

@@ -1,9 +1,10 @@
 ﻿
-#include "monitoring.h"
+#include <stdio.h>
 #include <math.h>
+#include "monitoring.h"
 
 /*
- * Очищает оставшиеся символы до конца строки стандартного потока ввода.
+ * Очищает оставшиеся символы до конца строки стандартного ввода.
  */
 void clear_stdin_line(void)
 {
@@ -15,9 +16,9 @@ void clear_stdin_line(void)
 }
 
 /*
- * Проверяет, является ли значение допустимым расходом.
- * value проверяемое значение
- * return 1, если значение конечное и неотрицательное, иначе 0
+ * Проверяет допустимость значения расхода.
+ * value — проверяемое значение.
+ * return 1, если значение конечное и неотрицательное, иначе 0.
  */
 int is_valid_value(double value)
 {
@@ -25,14 +26,14 @@ int is_valid_value(double value)
 }
 
 /*
- * Считывает и проверяет значение расхода из стандартного потока ввода.
- * x указатель на переменную для сохранения расхода
- * return 1, если данные введены правильно, иначе 0
+ * Считывает и проверяет значение из стандартного ввода.
+ * x — адрес переменной для сохранения значения.
+ * return 1, если значение введено правильно, иначе 0.
  */
 int read_value(double* x)
 {
     int ch; /* Очередной считанный символ */
-    int extra_characters = 0; /* Признак наличия лишних символов после числа */
+    int extra_characters = 0; /* Признак лишних символов после числа */
 
     if (scanf("%lf", x) != 1)
     {
@@ -53,13 +54,13 @@ int read_value(double* x)
         ch = getchar();
     }
 
-    if (extra_characters)
+    if (extra_characters == 1)
     {
         printf("Ошибка: после числа обнаружены лишние символы.\n");
         return 0;
     }
 
-    if (is_valid_value(*x)==0)
+    if (is_valid_value(*x) == 0)
     {
         printf("Ошибка: значение должно быть конечным и неотрицательным.\n");
         return 0;
@@ -69,12 +70,12 @@ int read_value(double* x)
 }
 
 /*
- * Считывает одно число из файла или стандартного потока ввода.
- * fp открытый файл или стандартный поток stdin
- * x указатель на переменную для сохранения расхода
- * return 1, если запись корректная;
- *        -1, если запись содержит ошибку;
- *         0, если достигнут конец потока
+ * Считывает одно значение из файла или стандартного потока.
+ * fp — открытый файл или поток stdin.
+ * x — адрес переменной для сохранения значения.
+ * return 1 — запись корректная;
+ *       -1 — запись некорректная;
+ *        0 — конец потока.
  */
 int read_stream_value(FILE* fp, double* x)
 {
@@ -115,10 +116,10 @@ int read_stream_value(FILE* fp, double* x)
 }
 
 /*
- * Обновляет текущую и максимальную серии значений ниже порога Q0.
- * ctrl результат проверки порога (1 - ниже Q0, 0 - не ниже Q0)
- * current указатель на переменную с текущей длиной серии
- * max указатель на переменную с максимальной длиной серии
+ * Обновляет текущую и максимальную серии значений ниже Q0.
+ * ctrl — результат проверки порога.
+ * current — адрес текущей длины серии.
+ * max — адрес максимальной длины серии.
  */
 void update_streak(int ctrl, int* current, int* max)
 {
@@ -138,91 +139,76 @@ void update_streak(int ctrl, int* current, int* max)
 }
 
 /*
- * Выводит результат одного измерения в едином формате.
- * x расход жидкости (мл/с)
- * q рассчитанное значение индикатора Q
- * ctrl признак нахождения значения ниже порога Q0
- * state текущее состояние контролируемого процесса
+ * Выводит результат одного измерения.
+ * x — расход жидкости.
+ * q — рассчитанное значение индикатора.
+ * ctrl — результат проверки порога.
+ * state — состояние процесса.
  */
 void print_measurement(double x, double q, int ctrl, State state)
 {
-    printf("X = %.2lf мл/с -> Q = %.2lf | Ниже Q0: %s | Состояние: %s\n", x, q, ctrl ? "ДА" : "НЕТ", state_to_string(state));
+    printf("X = %.2lf мл/с -> Q = %.2lf | Ниже Q0: %s | Состояние: %s\n",
+        x, q, ctrl ? "ДА" : "НЕТ", state_to_string(state));
 }
 
 /*
- * Выполняет ручной ввод показаний расхода и расчёт индикатора Q.
- * Дополнительно вычисляет статистические характеристики последовательности.
- * Данные обрабатываются последовательно без использования массивов.
+ * Выполняет ручной ввод показаний и расчёт индикатора Q.
+ * q_values — массив для сохранения рассчитанных значений Q.
+ * n — адрес количества сохранённых элементов.
+ * return 1 при успешном завершении, иначе 0.
  */
-void run_manual(void)
+int run_manual(double q_values[], int* n)
 {
-    int n; /* Количество показаний расхода */
-    int i; /* Счётчик обработанных показаний */
-    int ctrl; /* Результат проверки значения Q относительно Q0 */
+    int input_count; /* Количество показаний для ввода */
+    int i; /* Счётчик введённых показаний */
+    int ctrl; /* Результат проверки порога */
 
-    int current_streak = 0; /* Текущая длина серии значений ниже Q0 */
-    int max_streak = 0; /* Максимальная длина серии значений ниже Q0 */
+    int current_streak = 0; /* Текущая длина серии ниже Q0 */
+    int max_streak = 0; /* Максимальная длина серии ниже Q0 */
 
-    int count = 0; /* Количество обработанных значений для статистики */
-    int direction = 0; /* Текущее направление изменения последовательности */
-    int previous_direction = 0; /* Предыдущее ненулевое направление */
-    int changes = 0; /* Количество смен направления */
+    double q0; /* Установленный порог */
+    double x; /* Текущее значение расхода */
+    double q; /* Рассчитанное значение Q */
 
-    double q0; /* Установленный пороговый уровень индикатора */
-    double x; /* Текущее введённое значение расхода */
-    double q; /* Рассчитанное значение индикатора Q */
+    State state; /* Состояние процесса */
 
-    double mean = 0.0; /* Среднее значение */
-    double m2 = 0.0; /* Сумма квадратов отклонений от среднего */
-    double min = 0.0; /* Минимальное значение последовательности */
-    double max = 0.0; /* Максимальное значение последовательности */
-    double previous_x = 0.0; /* Предыдущее значение расхода */
-    double delta; /* Разность текущего значения и среднего */
-    double delta2; /* Вспомогательная разность для расчёта дисперсии */
+    *n = 0;
 
-    State state; /* Состояние контролируемого процесса */
+    printf("Введите количество показаний (1-%d): ", MAX_N);
 
-    printf("Введите количество тестовых значений (1-%d): ", MAX_N);
-
-    if (scanf("%d", &n) != 1)
+    if (scanf("%d", &input_count) != 1)
     {
         printf("Ошибка ввода количества значений!\n");
         clear_stdin_line();
-        return;
+        return 0;
     }
 
     clear_stdin_line();
 
-    if (n < 1 || n > MAX_N)
+    if (input_count < 1 || input_count > MAX_N)
     {
-        printf("Ошибка: количество значений должно быть от 1 до %d.\n", MAX_N);
-        return;
+        printf("Количество значений должно быть от 1 до %d.\n", MAX_N);
+        return 0;
     }
 
     printf("Введите порог Q0 (например, %.1f): ", DEFAULT_Q0);
 
-    if (read_value(&q0) == 0)
+    if (read_value(&q0) == 0 || q0 <= 0.0)
     {
         printf("Ошибка ввода порога Q0!\n");
-        return;
+        return 0;
     }
 
-    if (q0 <= 0.0)
-    {
-        printf("Ошибка: порог Q0 должен быть больше нуля.\n");
-        return;
-    }
+    printf("\nРасчёт и контроль:\n");
 
-    printf("\nПотоковый расчёт и контроль:\n");
-
-    for (i = 0; i < n; i++)
+    for (i = 0; i < input_count; i++)
     {
         printf("Введите расход X[%d] (мл/с): ", i + 1);
 
         if (read_value(&x) == 0)
         {
             printf("Ошибка ввода данных на шаге %d!\n", i + 1);
-            return;
+            return 0;
         }
 
         q = calc_Q(x);
@@ -231,129 +217,49 @@ void run_manual(void)
 
         update_streak(ctrl, &current_streak, &max_streak);
 
-        /* Расчёт статистики */
-        count++;
-
-        if (count == 1)
+        /* Запись рассчитанного значения Q в массив */
+        if (*n < MAX_N)
         {
-            min = x;
-            max = x;
-            mean = x;
+            q_values[*n] = q;
+            (*n)++;
         }
-        else
-        {
-            if (x < min)
-            {
-                min = x;
-            }
-
-            if (x > max)
-            {
-                max = x;
-            }
-
-            delta = x - mean;
-            mean = mean + delta / count;
-            delta2 = x - mean;
-            m2 = m2 + delta * delta2;
-
-            /* Определение направления изменения последовательности */
-            if (x > previous_x)
-            {
-                direction = 1;
-            }
-            else if (x < previous_x)
-            {
-                direction = -1;
-            }
-            else
-            {
-                direction = 0;
-            }
-
-            if (direction != 0)
-            {
-                if (previous_direction != 0 && direction != previous_direction)
-                {
-                    changes++;
-                }
-
-                previous_direction = direction;
-            }
-        }
-
-        previous_x = x;
 
         printf("Измерение %d: ", i + 1);
         print_measurement(x, q, ctrl, state);
     }
 
     printf("\nМаксимальная серия подряд ниже Q0: %d\n", max_streak);
+    printf("Сохранено значений Q: %d\n", *n);
 
-    print_statistics(count, mean, min, max, m2, changes);
+    return 1;
 }
 
-
 /*
- * Выводит статистические характеристики последовательности.
- * count количество обработанных значений
- * mean среднее значение
- * min минимальное значение
- * max максимальное значение
- * m2 сумма квадратов отклонений от среднего
- * changes количество смен направления
+ * Обрабатывает значения из открытого файла или стандартного потока.
+ * fp — открытый файл или поток stdin.
+ * source — название файла или потока.
+ * q0 — установленный порог.
+ * only_below — режим вывода (1 — только ниже Q0, 0 — все записи).
+ * q_values — массив для сохранения значений Q.
+ * n — адрес количества сохранённых элементов.
  */
-void print_statistics(int count, double mean, double min,
-    double max, double m2, int changes)
-{
-    if (count == 0)
-    {
-        printf("\nНет данных для расчёта статистики.\n");
-        return;
-    }
-
-    printf("\nСтатистика:\n");
-    printf("Среднее значение: %.2lf\n", mean);
-    printf("Размах: %.2lf\n", max - min);
-    printf("Дисперсия: %.2lf\n", m2 / count);
-    printf("Количество смен направления: %d\n", changes);
-}
-
-
-/*
- * Обрабатывает показания расхода из открытого файла или стандартного потока.
- * fp открытый файл или стандартный поток stdin
- * source название файла или потока
- * q0 установленный пороговый уровень индикатора
- * only_below режим вывода (1 - только ниже Q0, 0 - все записи)
- * Дополнительно вычисляет статистические характеристики последовательности.
- * Поток внутри функции не закрывается.
- */
-void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
+void run_file_stream(FILE* fp, const char source[],
+    double q0, int only_below, double q_values[], int* n)
 {
     double x; /* Текущее считанное значение расхода */
-    double q; /* Рассчитанное значение индикатора Q */
+    double q; /* Рассчитанное значение Q */
 
-    double mean = 0.0; /* Среднее значение */
-    double m2 = 0.0; /* Сумма квадратов отклонений от среднего */
-    double min = 0.0; /* Минимальное значение */
-    double max = 0.0; /* Максимальное значение */
-    double previous_x = 0.0; /* Предыдущее значение расхода */
-    double delta; /* Разность текущего значения и среднего */
-    double delta2; /* Вспомогательная разность для расчёта дисперсии */
+    int ctrl; /* Результат проверки порога */
+    int status; /* Результат чтения записи */
 
-    int ctrl; /* Результат проверки значения Q относительно Q0 */
-    int status; /* Результат чтения очередной записи */
-    int processed = 0; /* Количество успешно обработанных показаний */
+    int current_streak = 0; /* Текущая длина серии ниже Q0 */
+    int max_streak = 0; /* Максимальная длина серии ниже Q0 */
 
-    int current_streak = 0; /* Текущая длина серии значений ниже Q0 */
-    int max_streak = 0; /* Максимальная длина серии значений ниже Q0 */
+    int capacity_message = 0; /* Признак сообщения о заполнении массива */
 
-    int direction = 0; /* Текущее направление изменения последовательности */
-    int previous_direction = 0; /* Предыдущее ненулевое направление */
-    int changes = 0; /* Количество смен направления */
+    State state; /* Состояние процесса */
 
-    State state; /* Состояние контролируемого процесса */
+    *n = 0;
 
     printf("\nПотоковая обработка '%s' (Q0 = %.2lf):\n", source, q0);
 
@@ -366,65 +272,23 @@ void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
             continue;
         }
 
-        processed++;
-
         q = calc_Q(x);
         ctrl = check_control(q, q0);
         state = get_state(q, q0);
 
         update_streak(ctrl, &current_streak, &max_streak);
 
-        /* Расчёт статистики */
-        if (processed == 1)
+        /* Сохранение значения Q при наличии свободного места */
+        if (*n < MAX_N)
         {
-            min = x;
-            max = x;
-            mean = x;
+            q_values[*n] = q;
+            (*n)++;
         }
-        else
+        else if (capacity_message == 0)
         {
-            if (x < min)
-            {
-                min = x;
-            }
-
-            if (x > max)
-            {
-                max = x;
-            }
-
-            delta = x - mean;
-            mean = mean + delta / processed;
-            delta2 = x - mean;
-            m2 = m2 + delta * delta2;
-
-            /* Определение направления изменения последовательности */
-            if (x > previous_x)
-            {
-                direction = 1;
-            }
-            else if (x < previous_x)
-            {
-                direction = -1;
-            }
-            else
-            {
-                direction = 0;
-            }
-
-            if (direction != 0)
-            {
-                if (previous_direction != 0 &&
-                    direction != previous_direction)
-                {
-                    changes++;
-                }
-
-                previous_direction = direction;
-            }
+            printf("Массив заполнен. Последующие значения Q не сохраняются.\n");
+            capacity_message = 1;
         }
-
-        previous_x = x;
 
         if (only_below == 0 || ctrl == 1)
         {
@@ -437,42 +301,50 @@ void run_file_stream(FILE* fp, const char source[], double q0, int only_below)
         printf("Ошибка при чтении потока '%s'.\n", source);
     }
 
-    if (processed == 0)
+    if (*n == 0)
     {
         printf("Поток '%s' не содержит корректных записей.\n", source);
     }
 
     printf("\nМаксимальная серия подряд ниже Q0: %d\n", max_streak);
-
-    print_statistics(processed, mean, min, max, m2, changes);
-
+    printf("Сохранено значений Q: %d\n", *n);
 }
 
 /*
- * Открывает файл, запускает обработку показаний и закрывает файл.
- * filename имя или путь к файлу
- * q0 установленный пороговый уровень индикатора
- * only_below режим вывода (1 - только ниже Q0, 0 - все записи)
+ * Открывает файл, запускает обработку и закрывает его.
+ * filename — имя или путь к файлу.
+ * q0 — установленный порог.
+ * only_below — режим вывода.
+ * q_values — массив для сохранения значений Q.
+ * n — адрес количества сохранённых элементов.
+ * return 1, если файл удалось обработать, иначе 0.
  */
-void process_file(const char* filename, double q0, int only_below)
+int process_file(const char* filename, double q0, int only_below,
+    double q_values[], int* n)
 {
-    FILE* fp = fopen(filename, "r"); /* Указатель на открытый файл */
+    FILE* fp; /* Указатель на открытый файл */
+
+    *n = 0;
+
+    fp = fopen(filename, "r");
 
     if (fp == NULL)
     {
         printf("\nОшибка: не удалось открыть файл '%s'.\n", filename);
-        return;
+        return 0;
     }
 
-    run_file_stream(fp, filename, q0, only_below);
+    run_file_stream(fp, filename, q0, only_below, q_values, n);
 
     fclose(fp);
+
+    return 1;
 }
 
 /*
- * Вычисляет индикатор процесса Q по показанию расхода X.
- * X расход жидкости (мл/с), X >= 0
- * return рассчитанное значение индикатора Q
+ * Вычисляет значение индикатора Q по расходу X.
+ * X — расход жидкости.
+ * return — рассчитанное значение Q.
  */
 double calc_Q(double X)
 {
@@ -491,10 +363,10 @@ double calc_Q(double X)
 }
 
 /*
- * Проверяет, находится ли значение Q ниже установленного порога Q0.
- * Q_i текущее значение индикатора
- * Q0 установленный порог
- * return 1, если Q_i < Q0, иначе 0
+ * Проверяет, находится ли значение Q ниже порога Q0.
+ * Q_i — текущее значение индикатора.
+ * Q0 — установленный порог.
+ * return 1, если Q_i < Q0, иначе 0.
  */
 int check_control(double Q_i, double Q0)
 {
@@ -502,10 +374,10 @@ int check_control(double Q_i, double Q0)
 }
 
 /*
- * Определяет состояние контролируемого процесса по значению Q.
- * Q_i текущее значение индикатора
- * Q0 установленный порог
- * return состояние процесса (STATE_ALARM, STATE_WARNING или STATE_NORMAL)
+ * Определяет состояние контролируемого процесса.
+ * Q_i — текущее значение индикатора.
+ * Q0 — установленный порог.
+ * return — состояние процесса.
  */
 State get_state(double Q_i, double Q0)
 {
@@ -523,9 +395,9 @@ State get_state(double Q_i, double Q0)
 }
 
 /*
- * Преобразует значение перечисления State в читаемую строку.
- * s состояние контролируемого процесса
- * return строковое представление состояния
+ * Преобразует состояние процесса в текстовую строку.
+ * s — состояние контролируемого процесса.
+ * return — строковое представление состояния.
  */
 const char* state_to_string(State s)
 {
@@ -541,4 +413,201 @@ const char* state_to_string(State s)
     default:
         return "НОРМА";
     }
+}
+
+/*
+ * Вычисляет среднее арифметическое элементов массива.
+ * data — массив значений Q.
+ * n — количество элементов.
+ * return — среднее значение или NAN, если массив пустой.
+ */
+double calc_mean(const double data[], int n)
+{
+    int i; /* Счётчик элементов массива */
+    double sum = 0.0; /* Сумма элементов */
+
+    if (n <= 0)
+    {
+        return NAN;
+    }
+
+    for (i = 0; i < n; i++)
+    {
+        sum += data[i];
+    }
+
+    return sum / n;
+}
+
+/*
+ * Находит минимальное значение массива.
+ * data — массив значений Q.
+ * n — количество элементов.
+ * return — минимальное значение или NAN, если массив пустой.
+ */
+double calc_min(const double data[], int n)
+{
+    int i; /* Счётчик элементов массива */
+    double min; /* Минимальное значение */
+
+    if (n <= 0)
+    {
+        return NAN;
+    }
+
+    min = data[0];
+
+    for (i = 1; i < n; i++)
+    {
+        if (data[i] < min)
+        {
+            min = data[i];
+        }
+    }
+
+    return min;
+}
+
+/*
+ * Находит максимальное значение массива.
+ * data — массив значений Q.
+ * n — количество элементов.
+ * return — максимальное значение или NAN, если массив пустой.
+ */
+double calc_max(const double data[], int n)
+{
+    int i; /* Счётчик элементов массива */
+    double max; /* Максимальное значение */
+
+    if (n <= 0)
+    {
+        return NAN;
+    }
+
+    max = data[0];
+
+    for (i = 1; i < n; i++)
+    {
+        if (data[i] > max)
+        {
+            max = data[i];
+        }
+    }
+
+    return max;
+}
+
+/*
+ * Вычисляет размах последовательности.
+ * data — массив значений Q.
+ * n — количество элементов.
+ * return — размах или NAN, если массив пустой.
+ */
+double calc_range(const double data[], int n)
+{
+    if (n <= 0)
+    {
+        return NAN;
+    }
+
+    return calc_max(data, n) - calc_min(data, n);
+}
+
+/*
+ * Вычисляет дисперсию последовательности.
+ * data — массив значений Q.
+ * n — количество элементов.
+ * return — дисперсия или NAN, если массив пустой.
+ */
+double calc_variance(const double data[], int n)
+{
+    int i; /* Счётчик элементов массива */
+    double mean; /* Среднее арифметическое */
+    double sum = 0.0; /* Сумма квадратов отклонений */
+
+    if (n <= 0)
+    {
+        return NAN;
+    }
+
+    mean = calc_mean(data, n);
+
+    for (i = 0; i < n; i++)
+    {
+        sum += (data[i] - mean) * (data[i] - mean);
+    }
+
+    return sum / n;
+}
+
+/*
+ * Подсчитывает количество смен направления последовательности.
+ * data — массив значений Q.
+ * n — количество элементов.
+ * return — количество смен направления или -1, если массив пустой.
+ */
+int count_direction_changes(const double data[], int n)
+{
+    int i; /* Счётчик элементов массива */
+    int direction; /* Текущее направление изменения */
+    int previous_direction = 0; /* Последнее ненулевое направление */
+    int changes = 0; /* Количество смен направления */
+
+    if (n <= 0)
+    {
+        return -1;
+    }
+
+    for (i = 1; i < n; i++)
+    {
+        if (data[i] > data[i - 1])
+        {
+            direction = 1;
+        }
+        else if (data[i] < data[i - 1])
+        {
+            direction = -1;
+        }
+        else
+        {
+            direction = 0;
+        }
+
+        if (direction != 0)
+        {
+            if (previous_direction != 0 &&
+                direction != previous_direction)
+            {
+                changes++;
+            }
+
+            previous_direction = direction;
+        }
+    }
+
+    return changes;
+}
+
+/*
+ * Выводит статистические характеристики массива.
+ * data — массив значений Q.
+ * n — количество элементов.
+ */
+void print_statistics(const double data[], int n)
+{
+    if (n <= 0)
+    {
+        printf("\nНет данных для расчёта статистики.\n");
+        return;
+    }
+
+    printf("\nСтатистика по значениям Q:\n");
+    printf("Количество элементов: %d\n", n);
+    printf("Среднее значение: %.2lf\n", calc_mean(data, n));
+    printf("Минимальное значение: %.2lf\n", calc_min(data, n));
+    printf("Максимальное значение: %.2lf\n", calc_max(data, n));
+    printf("Размах: %.2lf\n", calc_range(data, n));
+    printf("Дисперсия: %.2lf\n", calc_variance(data, n));
+    printf("Количество смен направления: %d\n",
+        count_direction_changes(data, n));
 }
