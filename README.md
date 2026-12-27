@@ -18,7 +18,7 @@ $$X(1), X(2), \dots, X(n)$$
 
 $$Q(i) = f(X(i))$$
 
-В процессе обработки показаний выполняется оперативный контроль по заданному пороговому уровню $Q_0$. Программа проверяет отклонения показателя от порога, определяет состояние процесса и подсчитывает максимальную серию последовательных значений ниже $Q_0$.
+В процессе обработки показаний выполняется оперативный контроль по заданному пороговому уровню $Q_0$. Программа проверяет отклонения показателя от порога, определяет состояние процесса, подсчитывает максимальную серию последовательных значений ниже $Q_0$, а также сохраняет рассчитанные значения индикатора $Q$ в массив `q_values` (до `MAX_N = 100` элементов) для последующего статистического анализа.
 
 Для подтверждения корректности реализации алгоритма преобразования показаний выполняется проверка на основе контрольных и граничных примеров с ручным расчётом.
 
@@ -38,7 +38,7 @@ $$Q(i) = f(X(i))$$
 
 Отрицательные значения расхода и неконечные значения (`NaN`, `inf`) физически недопустимы для датчика расхода жидкости. При поступлении таких значений программа фиксирует ошибку.
 
-Пороговое значение $Q_0$ задаётся пользователем (`Q_0 > 0.0`). Значение по умолчанию — `100.0`.
+Пороговое значение $Q_0$ задаётся пользователем (`Q_0 > 0.0`). Значение по умолчанию — `100.0`. В функции `main()` дополнительно задаётся `setlocale(LC_NUMERIC, "C")`, поэтому дробные числа вводятся и выводятся с точкой.
 
 ---
 
@@ -66,10 +66,10 @@ $$Q < Q_0$$
 Полная цепочка обработки данных в программе:
 
 ```math
-$$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightarrow \mathrm{calc\_Q}() \rightarrow Q \rightarrow \mathrm{check\_control}() \rightarrow \mathrm{get\_state}() \rightarrow \mathrm{STATE}$$
+$$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightarrow \mathrm{calc\_Q}() \rightarrow Q \rightarrow \mathrm{check\_control}() \rightarrow \mathrm{get\_state}() \rightarrow \mathrm{STATE} \rightarrow \mathrm{q\_values}[] \rightarrow \mathrm{print\_statistics}()$$
 ```
 
-При потоковой обработке файла или `stdin` данные считываются с помощью `fscanf()` в функции `read_stream_value()`, проверяются на допустимость значения и отсутствие лишних символов на строке, после чего передаются на обработку.
+При потоковой обработке файла или `stdin` данные считываются с помощью `fscanf()` в функции `read_stream_value()`, проверяются на допустимость значения и отсутствие лишних символов на строке, после чего передаются на обработку, а рассчитанные значения $Q$ сохраняются в массив `q_values`.
 
 ---
 
@@ -78,21 +78,22 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 ### Алгоритм
 
 1. Начало.
-2. Вывод краткого приветствия и назначения программы в функции `main()`.
+2. Настройка локали (`setlocale(LC_ALL, "RUS")` и `setlocale(LC_NUMERIC, "C")`), вывод краткого приветствия и назначения программы в функции `main()`.
 3. Вызов функции `calc_Q(double X)` для вычисления индикатора по формуле варианта:
    - если $0 \leq X < 50.0$, возвращается `1.5 * X + 5.0`;
    - если $50.0 \leq X < 100.0$, возвращается `X + 30.0`;
    - иначе ($X \geq 100.0$) возвращается `0.6 * X + 70.0`.
-4. Считывание входного значения $X$ и проверка корректности ввода (`X >= 0.0` и конечность значения):
+4. Считывание входного значения $X$ и проверка корректности ввода (`X >= 0.0` и конечность значения через `isfinite()`):
    - если данные корректны — вызов `calc_Q(X)` и вывод результата;
    - если нет — вывод сообщения об ошибке.
 5. Конец.
 
 ### Алгоритм расчёта:
 
-<img width="480" height="782" alt="{CE539B40-6067-412C-8F7F-1D9EE7A5AA7B}" src="https://github.com/user-attachments/assets/38ab6288-15e3-4e36-98d0-b4b419ffb18c" />
+<img width="759" height="720" alt="{F3F9689C-24EF-4A54-8E07-5F484AF24C84}" src="https://github.com/user-attachments/assets/9b6b91be-4c7a-426c-a260-c749ec4384e9" />
 
-[Алгоритм расчёта](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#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)
+
+[Алгоритм расчёта](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=01_calc_Q.drawio&dark=auto#R7VtLc6M4EP41XKZqUoAQ2MeQx+5hp2pSOezcthRQMDMCeYU8tvfXrwQSTzvGnrEhDqmEQt1SS6i/T91IwQB3yeY1JtgAD4Z5a9im/AV3YYwihhJRiEMD3Bu2HSASfP73c6mwhS5FCa60/zxJad2OtpZs/mBoufhCQ0yEJNwUjSwgK0hD4baQuHOrEERM91sTPMf/qe4s1S5axSHOGhU5pYTHy6YwoGmKA96QIcboulntlZJmr0sU4Y7gWTxsV/p3HPKFHh00K8WfOI4WumvHVJoXFPyIGF2lqkPDBq/5T6FOkDam6mcLFNJ1TdSdZz3bjFK+V1255A4TUvOv6sewH49vW04Dwyn/dXN215zqIeNbPfWiifCyKPjrRczx8xIFUrMWQBOyBU+IKFniVqCb3FFCWd5OzzLwM87oD1zTmPlPqdEOtW6gtEJTvquulCtcWsIpfjHOn4is1DiNe9OY38urbxpiQDNP34urn18fVCPMON7UnvftiauRC9MEc7YV5UUNbBAWdtc1ZALlF9WN46iy4p9WI8WLqLTc15mijvLn0W4HfdwueLCUt6IWIgQTmq9GwF9iFouhYtbWfa0Uh5GywXqRkeVM3c6GR9G3M0HE7ELEaUEEwAZELAsOiBGnD0bYgiYvq2z0S8O3/DldlMhhEZ5XEaHjRjR+PI+/vdnR/rZ1xBrE37CPv8UU8aZjEYmjVNwHolXOfDmRsYjbt0qRxGEom/sMC5ajl9yUdNqSxinPnxT6BryXtlacZrVFoYGNlKb4DSD1gYaly+qBrL1RxFGR4yzQ0BG7Bg2NBNUL8FrIGHQlcCdktPMLmOcX9sXw0Vo54HxM+PB6RQqZgONQeXjc0eIpf1BxZ0pDtvlJ/BURJA8bN2daF3ZlkbOm48uyziI1VgZx/OzqUwTLHDhHgG7L4YMyfT5FgtHkCNBsxgAw6Bul3iaaoDGaJMHTVcYBkB07V9eSJVS5ATAvmRzApsPbW0zl++UwDu+1t/g+HW7eiHeiVlroXdT1rbzQhaNy/bS/uB9FDPMVS4Xs6Uxo6QaGQxtPUOuHQUuvncZ3dQhxqw4b5LWeC7iXWyAOHD+49qALhOoch51Dvy4G6IoFqpbdhYWwoPMxyviCRjRF5KGS+s0IU9X5i9Klgsx3zPlWeVUmkU1AHQccnIa38rhT5rQEZVkcFMLHmJQI7ZlrEvSCiV+eXu4CdTEfHLEIq1kDXUSeBjCGCeLxz6Z/hkGLexpawISWQ2hxrhAt3mlocSa0HEKLd3G09LGtexBTg7Y1O2qD4Cgr1Wi/ytZGGT9trxk/bTDvi+YOsouB9pu2nAjlzJ2TNrOJNmeizezj0sbVaejV0mZ+Gm1mE20O0UbvGH5E3kCrtbkPnevijW1OvDkXb+yPyxuv/V+WV8cb6zTeeBNvDvLm8lsno+FN+/UGuvDKeGOfxhtrx070RJyJOPsStbJ8HHH22zd/i/0RExOcSMzpLGAi5hvEaWeC1xfRnBOJMx2LHCbO+z0Xyevs+S5Ro7P6QrReJ9fqj04LhWpQfbX6Pw== )
 
 ---
 
@@ -117,9 +118,9 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 
 ### Алгоритм контроля и определения состояния:
 
-<img width="525" height="805" alt="{4EA24312-4452-4461-A835-9EE02FD5616F}" src="https://github.com/user-attachments/assets/2be18101-cca5-415b-8654-8348dbfaa65e" />
+<img width="867" height="807" alt="{728DECB0-72FA-45E6-B948-F29BD45DA132}" src="https://github.com/user-attachments/assets/bfb99793-79a1-45ce-8322-968fd9c48449" />
 
-[Алгоритм контроля и определения состояния](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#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)
+[Алгоритм контроля и определения состояния](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=02_check_control_get_state.drawio&dark=auto#R7Zz9b+I2GMf/mkjbpFZxnBf4EWh7m9Te7tqTbvupcokLWU2MjLnC/vrZiZ034AjZheRCEELxaxw/n6/9YFsx4GSxeQ0INuCtYY4My5RfOPEDNGNoIQKBb8Abw7JWHHF8lcRbIilECxwnTud4+vY8pSFnlDzPMH+Ossts2Xp17YvNB4aW8wfqYyJi/E1cC3CGZlyzv41jBhDGETOm2wHSiKfgX3V/oMrN1oGPV7mMnFLCg2U+UrQ0xFOei0OM0fd8tldK8nddohneiXiaIrIb+zXw+Vw9heWl8b/jYDbXdwbuME55QdO3GaPrUN3PsKAZfeLkBdJ1qYjVHPn0PRO12826sxml/GByapEJJiRjbnUfw7o7vWzSCwyH/P9XZ+1Wp+6w4lvd86KIMLIIjN/nAcdPSzSVKe+CMxE35wsiQkBcCtjJhBLKRJhIU1z5iL39Ijr8LvoY1iS5/lXkXwmk37AuIZJeo0+Sou0Mri1Zu5DAvrwyXuEKZL64/d8QWav2GzemMbyRv2PTEA0dePpa/I6j31tVCDOON5l++H6HZjSH6QJzthXheQZCx4nrfU+BBdpe6jbQUTJUsoQqGSm5zJKayxpZ5FF2PhkHWAYHoY+lvBS5ECGY0GjUguMlZoFoKmbFtE9pwnGCNliPPTK8ii9la9tK1+fnILqz+dmsCSJzFyK7AJGdhwgAp0GK7DIUsTldvKxXP+2gEpld9ICLFrLBhEeZJATwrh4OvD2DyTEOhk1y4JThQHQRzxscCSuH4noqSkVjhuzIQDgCI5WwCHxfFh8zLMYH9BJVJUeIJQ1CHj2pMzacG1nXmtNVZjjJsRHSEFcArAwy4OA8ZKu5pxZE9NySQQQ6OUIs7QYqQhL3rhFC3J6QQ56KE3kq1tk4KYwkth45WsGJV4aTyMXHvrL0zzmrTDkjUR+IgAnqMb593CkFg/woAc0mrT+4SOvXNEWUsL5jtcn6wwv2Js1rwb75m1GrX6m1niXCzRMBYeFP6qBJv1JPRb3b0CbHsjBl2I0OGmDPOlmPSCs8S8d02gRKqRXQLjgXatdAeRdPX0Zfbp9H96PHh3pA2Ldq5eVJAHqtc6uLNEpCqcXPjjoazS5b2U4eBHvYKAil1i8vbe5o2L2wC7NGMos0g0i/tLkHkVa4F267QCm1wtlV9+Lr6PHjHx8/nM/BGORZgAUHw22WhYtZxdzHwsc/Hx9G942h4NitQqHUkma/0b5ndXQS9ZE6ANXMZnvBW/Wa/dtSan20E0d4RuqojvzN+hpuTSiUOLzjFlDwmkRBNw77OyfpdtmgazZVuaxdXEQNTypIGZ/TGQ0RuU1jx/lpKs1zT+lSofQP5nyrrCqd1Txop4GDQ38kzxBK35mg1SqYxpF3AUnILem7EvSCyTg5E5gpok4Favw4YjOseg3uElkNMIYJ4sG3vH2aoQVUowX2tByjxe4gLVY1WuyelmO0eGenpUzd+g6ia9A2U49aiDiplrS1n2RpI900KnjlFrTK0rxDdtzQct0WCSHpuTplA3vZ1CSbweXKxinstXZPNnY12Xi9bI7JZni5sinONtB1qsjmYP02gD+i/hbL0qkmy0Evy16WB2VTnM16WZ4qS7eaLIe9LI/JUh8PukRdJrvc+lSG1TXdeL1u6tLN+RdMW6Ob4vH57ulmUE03oF86Pi4c93KFYxeE4+gBujPCGfbCqU04F7yM7hYPUndNOPr5ThZOv7V9XDgXvJBe/Ivjdc1VgxU3+bUb0gtHC0f0Ftv+JZ/t2tHBv9WjRoGbTS60VaGzC06hfWVeA6CPRjXzMqGKRwZAv4vTD9rfGbSL3k73Bu2KhwZAv89yXDjn32j5UQNtlOfAGwc1nemrH7N5olT9esk4QRVIX0/5Hw==)
 
 ### Ручная проверка и тестовые случаи
 
@@ -137,7 +138,7 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 
 ## КТ3: Чтение файла, потоковая обработка и интерфейс
 
-Модуль мониторинга линии розлива по показаниям расхода жидкости $X$ (мл/с) с переходом от ручного ввода к потоковой обработке записей из текстового файла и интерактивным меню управления.
+Модуль мониторинга линии розлива по показаниям расхода жидкости $X$ (мл/с) с поддержкой ручного ввода, потоковой обработки записей из текстового файла или `stdin` и интерактивным меню управления.
 
 ### 1. Интерактивное меню (`do ... while` + `switch`)
 
@@ -145,26 +146,27 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 - `2` — чтение из файла и вывод всех корректных записей;
 - `3` — чтение из файла и вывод только записей с $Q < Q_0$;
 - `4` — чтение данных из стандартного потока ввода (`stdin`);
-- `5` — выбор файла (по умолчанию `data.txt` или указание собственного) и настройка порога $Q_0$;
+- `5` — выбор файла (по умолчанию `data.txt` или указание собственного, ввод ограничен `scanf("%127s", filename)`) и настройка порога $Q_0$;
 - `0` — выход из программы.
 
 ### 2. Ручной ввод данных (`run_manual`)
 
-- запрашивает количество измерений;
-- проверяет допустимый диапазон (`1...MAX_N`);
+- принимает массив `q_values[]` и указатель на количество элементов `n`, возвращает `1` при успешном завершении или `0` при ошибке;
+- запрашивает количество показаний (`1...MAX_N`);
 - запрашивает пороговое значение $Q_0$ через `read_value` и проверяет $Q_0 > 0.0$;
-- считывает показания расхода последовательно через `read_value` без использования массивов;
-- вычисляет значение $Q$ для каждого измерения;
-- выполняет проверку порога и определяет состояние процесса;
-- выводит результаты обработки через `print_measurement` и подсчитывает максимальную серию последовательных значений ниже $Q_0$ через `update_streak`.
+- последовательно считывает показания расхода через `read_value`;
+- вычисляет значение $Q$ для каждого измерения, проверяет порог и определяет состояние процесса;
+- сохраняет рассчитанные значения $Q$ в массив `q_values` (при `*n < MAX_N`) и увеличивает `*n`;
+- выводит результаты обработки через `print_measurement`, подсчитывает максимальную серию ниже $Q_0$ через `update_streak`, а в конце выводит `max_streak` и количество сохранённых значений `Q`.
 
-### 3. Потоковое чтение и обработка (`read_stream_value` + `run_file_stream`)
+### 3. Потоковое чтение и обработка (`read_stream_value` + `run_file_stream` + `process_file`)
 
+- функция `process_file()` открывает файл, вызывает `run_file_stream()`, закрывает файл и возвращает `1` при успехе или `0`, если файл не удалось открыть;
 - чтение из файла или `stdin` выполняется потоково через `fscanf()` в функции `read_stream_value`;
 - проверяется отсутствие лишних непробельных символов на текущей строке до `\n` и допустимость значения через `is_valid_value`;
 - некорректные записи и отрицательные/неконечные значения расхода пропускаются с выводом сообщения об ошибке;
-- для каждой корректной записи последовательно выполняется: считывание $X \rightarrow$ вычисление $Q \rightarrow$ проверка порога $\rightarrow$ определение состояния $\rightarrow$ обновление серий $\rightarrow$ вывод результата;
-- подсчитывается максимальная серия последовательных значений ниже $Q_0$.
+- для каждой корректной записи последовательно выполняется: считывание $X \rightarrow$ вычисление $Q \rightarrow$ проверка порога $\rightarrow$ определение состояния $\rightarrow$ обновление серий $\rightarrow$ сохранение $Q$ в `q_values` (при заполнении массива выводится предупреждение через флаг `capacity_message`) $\rightarrow$ вывод результата;
+- после завершения чтения выводятся `max_streak` и количество сохранённых значений `Q`.
 
 ### 4. Подсчёт максимальной серии значений ниже порога
 
@@ -173,7 +175,6 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 
 Если очередное значение $Q$ ниже порога, `current_streak` увеличивается на `1` (через `update_streak`), иначе обнуляется. В конце выводится `max_streak`.
 
-
 ### 5. Обработка ошибок и граничных случаев
 
 - невозможность открыть файл (`fopen` вернул `NULL`);
@@ -181,178 +182,59 @@ $$X \rightarrow \mathrm{read\_value}() / \mathrm{read\_stream\_value}() \rightar
 - некорректный ввод количества измерений или порога $Q_0 \leq 0.0$;
 - неправильный выбор пункта меню;
 - достижение конца файла (`EOF`) и ошибки чтения потока (`ferror`);
-- отсутствие корректных записей в файле (`processed == 0`).
+- отсутствие корректных записей в файле (`*n == 0`);
+- переполнение массива `q_values` при количестве корректных записей больше `MAX_N` (`100`).
 
 ### 6. Чтение из стандартного потока
 
-Ввод показаний через `stdin` с выбором режима вывода (все корректные записи или только записи с $Q < Q_0$).
+Ввод показаний через `stdin` с выбором режима вывода (все корректные записи или только записи с $Q < Q_0$). После завершения ввода (`Ctrl+Z` в Windows или `Ctrl+D` в Linux) выполняется статистическая обработка и вызывается `clearerr(stdin)`.
 
 ### Алгоритм потоковой обработки файла:
 
-<img width="646" height="828" alt="{4ECF7E55-37EF-4A35-98B4-E9C8B2D9441A}" src="https://github.com/user-attachments/assets/585e87ad-29ee-4314-8e5d-1583a61e270c" />
+<img width="794" height="854" alt="{2FBD5B19-6AEE-40AF-859D-4A4A22EA2A70}" src="https://github.com/user-attachments/assets/9d0d4b7d-fad0-485e-9dde-e6c731d96d59" />
 
-[Алгоритм потоковой обработки файла](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&dark=auto#R7R3bcqM49lv2wVXJVtmlC9fHxElmdqZ7Z6Z6tmZ7X1K0TRymsXFjknb661dcxEXCNsbIlgipGTcIpCPg3M/R0QhPl9snz3dH+H4EbkYIxP/h6dxzFqGzJCcrZ0ku3o0QGt2B0Q0c3cGRhZJfELfcpr93ya+VtBtp+xjGnRDw5ml/782I/raenOVf8OazOfvfL9YnP76jDJnCX25/Cp3188dg7pJ7wHybDoE0aKaDzt+yFgBQ2rIIKSBYNHzyfmSzhyBrffHm7qZyYxQEfuStq42zYLVyZ1GlzQnD4Hv1tqfAr0JdOwuXa/g0c3y+9S9vHj2nrRYyi/afXW/xTCFDw06vLB16c/Ykm2dnHnwvNfEvkr7OMAiinZeLdz51fb/0wTI4I/RwfN/8MUN3FZ0+nOfeePqv67fg159+vIbaM/ztCYx1mweSwd1Eb/SFk9e0jg/JXY7vu36QIDa+Xbuht3QjN2Sv/V5cuP3+7EXup7Uzi0f4TlCStD1HS5+cQXKYjP2v1YagVNby5G1dinXxeRi8rOZu/BQgvj8Kg6/uNPCDGKoff+bx3Am/Xo0QBsnfCE3z42vSwyE3rci9M/KEyYxe3TDyCDrdZBeW3nweP+rtU7CKHpyl58eU8bPrv7rxfdkFOiOUnR8zBcIe/Pr7H5K/9P70OL4//QKvjv9CGUfaQCbubktfaT8SlDiBG5DPEb6R8+cSZWh6Ou73gopyHNvSW7LzjFlYOOvjZES8yIduipnkngw5O8Jha8DhAYfLOAzxxNT3orFBzyVCY2NA4wGNy2isMaxYq+IwNuVjxfqAw2rgsOFH8RsP3cqnMb69xFpuMqHxJplhjBT2OkpGAUn7U/ZIKboYzjL+BFnHqbOZOcTyIZc+BquAvZyMQoGQo0XyL/kQ9n1i9ljUBCK/MPm9yQykFFphJunJKemCk1OtZEclA96mA6a21jSdafLIX8Iy3Ow2RGGlJhn5vS0ZaVMKqwzFzmBlwxJKSl5mNvS5eAQ0GR5hmhO9wiUgJC3wgowi+vz2cB/9ufj142q7mv47vLl78Mc1tg3PJ8g4xKR02xH9cRRyPBs4lmZ5GozR/o5iFMEuswaHM+yae68FanF4XKBg5T4RKGgBHgUZiwFpiEHB8UWVrVr8wylod855GniEDF7CmXsYl8uIu5rfxH6OWEr4zmbjzar4WhVBc/fJefGjD84X1791Zl8XyWWKW6kz5NaPr/7uzOfeapH0Q0Brhbfu1ov+G49APlJ69jmbVXx8t80mlZy80ZMV+VilTvHp5/K1oltyRvulLyZywoUb7dEacK2OdSKmUpwLXd+JvNfqZy6h7z7cbDKFYiK/Bx5BnYIObJYOoMXASlEr69eMFA4AxYAFqjEw06/RAmZGhPnrPrduiZuIjCplHRIbxzP9I8XKyULiaZ28InJIdK+1u7qKHc2JPznuSTWpsDi8FsP3cQ3fZ8wThFnUk8/G1hrh0HOw/PKyaaN2DLZFgrLkX3z37/98+DDCD+fTQzCLj5wqDMAEXFIVrreZ26ki+3jkoIq0VUW0XqoivFYAwQVUkdxSUF4XMTqkWU1JmoUlii3o9xDNVii2IODTaJY6HXtGtBpPP5iBJYBoeaOlNwaE+e6Jtq2gxRVROyZaVDKRfbSbnJX89scQtN1Leub9AegcQhhUQUIGpLLU3ChxpW/ugHUYzNzNhjwRyrwCoMZFPHsJ45fySB7Idb6mt4JdXmKu99LZVnqWgRzu7DqrNt1Qm05eK1DOtkWv2bOzWribFj3XofvqBS+bx7kXurPIC2omvd4Xhjs13AZ2BPO4MNyOSNbOCET9o58jCgEpk95r/nPsluV9l7f96Yw60Unsd6WTCDD+Ieyn4sHFhLH4QASyOaAmA1RZ1QM2il73TfeQSlhtIid6KcQx0Vbmj3xkPFFjlo/JQ1zRy5t1oqLwDzBL304MNlx8uYLISt4JKB9c184mjtLk0i8dn4q/aflFpL/b6+tLZ43o1ezIPOlX3swyqHUoKeEQsj9VVPbT54aZFEsNMZAEWOgsyN7422CjZNAh2npStDUThEnEFQoLt1LVrSxDYK7g5RaXlafdU2SWLwUAdhm7oSg+CJK2gsQwZBAkGQaPwQSTv26EC8EC5600zjrm4BtBUkNnfRviBZXeH0HVZWRIUZYgUTwXSZGEkWE9mCDR7KD5KDtpU9MxJ3otvR3hk/vTuZ7GLajKkE9Hm9ilP0s0u8o5YrMJqMu8sgfJFts7XyjXATwP28v9ygyLMMKE/1T5VHN9OXQ33o9sKjHlZ8hOBtdvRzrRVW+91bMbetGf7jaeW0m/RtNcp84Ok3mhKVFoo9+IdeBF8U0JA7wNwrkbpuyu0pSWBaBNDBNF030sNuuU89aT+HE3i0TosqPOVPtaHljoQIZu7smSPIkqxyxbYBxNwdPTxlWNAu2BAoVS4LFUdArF1lMgXXOYrgnsAR1qWH26Q8ZAdz2nux5JPkgZB10U2QfRR30lAwkOJKgeCcI+kKAxaJ8DCSpDgvFjlkkQI7VI0PcfPhnLH+P1H1b018+ftV/+tv6gBQAGChwoUH4KpJYfVUOx3gMKRAMF9pwCe+eBGTMVCcfI7gEh0qDLQIm9pcQeycIxuzxO64MwHCKCAw2qRIOaUaFBA/SABimtDTTYWxrsn0Zq9ZEQB2HYd0LslTDEVRrktltQkQbpyuyBBntLg/0ThnYPCZFatwMhDoSoDCFCAyjto6nPXcueqdGSk3ewkgSORKwk6WlBD8ws9cBFrQ1x6yk0aBwCquwaCnTe2uI7CnS864IeLTeBKa7elzZvAdWr+QYv5d02HtIHqtsTprwRx0NpU87SZjJxI6IHD9xOMvelielX9KZ8ZvelFpz82qUZZ7M8a5GQoljWUZvLYAtO2Ayeyy/xpgsIh8IDZyo8ML5w5QHNNnI0lLfyAJ1hJ8uMKY4rphxWKw/k+uChygOaVdYP4QRAfEBDPKX+rC5ZTQJgqlCSwGAX3LL1AbrXSTmQvSkxh7osSdALXrG/SokMBNu5naejKnrrBhBNUbpeFaM6+3DqUtSp6yTQ4PtUyfd5df/bQ4ebYR1wgFq6oYniAhWCNKtQVPR94mblUwfz7KRduFwi3sOrp/W1dKYZJ1Mub5pRVbWbTbjU9Nurpm6dt2Zb81F2M3JGtzJoXsRlKjQRbZKlTAMxlClewTR6o2Bq560KPgQRWgYREOD88VbSmG7Bnfvwy854q3TbQYc/OKvjHvBCmJqJudueJTkucieBBEZHSGC1BOsxAXG5BKsBQUdWjVDBarKVSduVPmw8vkndjpcR3Abkij3mTyxQcDNpOGZvdhLTTi1iQ3nX4BlSwjPUnSA+4BSyjX37aHSyil9lP5DWZTxUt5TUDSSqxK5JFvXEUDO7oR6hYU9OLorfpJe1oTmQ6opio5ENPbiGT3ENF5uI4rv0RVzWQWxNIN6PzxKYp51uHm0oKasGO/bMdqxpiLVjLbvV+ALtWJNN4BFvx1ps2R11heepS521IcNhsGPr7Vh7sGN3k419hG6glsgfYsKirUfGlLNoQarzWY/cymZlBSDFgiECe9kI7O7wKKqu3kKArqvK79FKEi692SitwEI1K7ayMY9aBUaOb5NfnXbfs+YrH8S+dGBXQ6zxbHFbblqsSL288azDQUCK999Su2aQwKeJQ+vsEtiGfZHAFAf3E3bilk2IMnR83/WDRegsYwlWWq5VuVZax3W8y/fJ27pz6nAdXMDJF1g620fy5K7zVYzwoqG9svDSGdHFLSa22YyCy0suo5GgGvD50vh8SAeuUVSzHvFUSZcnZ1btwSvFzADrkHDnx3gVtLchr2FzVYRV0HTpOqtk0oBXWJdedokQYXaA0n9nz85q4W7yhf+bdTzKLpW+gTJeqKvpUFxz+vRc81q0ckvlRIk/IJ1TbqkKTPkDK5kl4A/oCM32UFiIvpT3oQJrNqoowRMAtQOK8ClruiknH7Tj41RVJmTE0aAA7ZgBCUFvMg2NRnWGyEDeeuO20w2OE6THU31n7qq591pxGt2UnEDlMIdRkkvlPkLkEsXust6KqrSr2VzUEgI2bCmBZOoyuc7ov3NGJunQUSlFsYKBUc4gOEdxAm4tKU966gqHZrlvXUUvurHE+hW9KJlwt/F/hVEUm28P9LZvyWclkwTESp49/nG1vd516ywK/eLuZ3f29XFG5hIG/tW3qoG409ibpa83nne4+HIF44r2ccfywXXt43wDOyzAndONzVk3ny+ho8TAdWWZ6zlM0xoVIM+gyfeRZV1Xl13SXr8L0DFBl4MKQH1m0KfsNAij52ARrBz/vmi9pW6xLB8pRgxGLSj6fQiCdca0/naj6C3zJjkvUXAqS+vYvwVbcL3a5CN8l2lFJ+pHbIZVrWbW0EqmwvR0PahW55FIPTabCNvBsSu7Y/es6sHLek6EYRY4uUpFe72PNweT/s5ewhjN8pDLtDzR9LeIyJy17mudIxYXNV1zgQcnllmReAYtkigRTVtdSjw1c/RlykcwZbKpY/+yrsJ6slwBpYQmvowmB5JdtqqsTU31mWE92VnWk6HEcExsR3EVoet8tEzFEwRZA83E0qmgpmgDbRBXx4ir7kyfjsSVYaggrjBTgvkMy585kKznWV1x1WlFBEU12BJDGLYP6oD8a3byqdKPxsbXRWwexIBklVoVSLbWzdpsq5GeBW3mrh85yVu6S74xAmPyf5r0xkX30+bs3vTkNhvgoaQ6cv2Se9BeKGxKAA+76J8exnEdQKf/TwqCz0iQye20yx+0c9b1r+WUVhF6vI15PZ4qDxkYy57YdlXW23u4YhOu0T0HaORJHkzMk0zMbU5AWZzWffWCl83jVpiVWeMYZTOBbI3FThtJh50tfaL7ZJ1qCuVFbMx9rGIwMY9SHiGbg8pSWff6KgcSM/VjlNVXj6lVcMjCpC4T1RhCGwtTDEPQJGMIOq0hI3WdJKhzkjcvHHSZUkbsHtVnqGMEaVIuBcmWAFaWRUHUoc6iqF9cHhZFa/PJwqNgbjhKzaMYhmDTB7kMf2LVGfG52ixEFUPKe+nhnXn8vNCdRV5QePLiVQo7PVDNmtaDd02Yd62mfAwNnNMgOUuhDE+4vO8CDvt4nyN7I/OllUn8HymNgzLtpb/cKWD71Qx4xlSQmuxFbE+wUcF1frGSBMjeMva7V0ippvbK46qDMpnmxDIHxp4EJlm1XgioGthRBeMay78tjM6qGLOPLD6aznobeHamrnZtdMkFFQ1YtDT+YSULJnbnYXyAGTasqFH7dpEU2TE5h8RIbg5JaRXSCq+XYVeYWT8NBebr5TBQb9hTy20g+sSejtkGQrCShpBELCjeBR6aSGYeRHkAZUEn8qQjABjdAqjTA1vC6IyxcpxVvCLIv2cVd4Laq128LzdrVgEwKz8x+FdV9q+ONTAxNIY+EUOfl/c7URn6vghtXef1TC6V/ZkD/alEf+wqQDPWEUDxBxlalC+VGOEOzQvVKuq3NBXaF3tTy7wAE2gg4emanXg4eqzsc/AFrspHoPrMwGQ+v7rK/btcNVUjc9fFQgaUqR/bxoubBmVEZmUE6BOAKhwcAjSh+bWUphG7EFICJaTLQDQVoaooIfIFopFMgWh1Fo0g1jXGracWILE5mFZvJPawMbv4VKxg5b89Ek5GeGOqDSQKQfKdzGn8HwJJ0bnkylkL7OzKqipb14yrC0loXncZvUNqRu9kkmzGINlaSBlIZ76T0gRkHLEwsYp7ctRjYcsVkXtRWjWmMJImpI/l8rkBZEqdVUS5F9Im2GRIlFqlF8qLZDx2WHwdyzFTZQhiVudXlkvR8oU93EK3XT5RhfX0q+BXoZHYBhUoUnOfXAE5kfU0B6BZ3QIYcynV4iHgjnPjeQgICoZgi34EbOeFXC8jxYgYm5jQLv52ILpAoYYR805MawJsi8wFIKzh3iyspZqfzFsyKBBlSvelXbrO5iV0l+RNXsW7zGYb+GR7FiSb+lyPzhULqfEejdkKOxDLt/4Ud5mOQdFbMe1M1T30lHHnjDnNQ3ygos5c1NidXdUVJFo7su1TjSuJFmnQvHgp+AKYGNQxIbVJpTGhRJO6oS5UP8bAEyZ/0mI39RJRQ4Z5CayjW10WpTfRdfuWALX0iizrbU3Sz9JpkwZVqS9dN6yghKohx0rafKya4r1MbnhubVBuRlmNRNZHl0vhKcNRTI1pFa0+eTMIJfKwLJ1NB1ZCkbGoDO/IZciOX2wILgoA0i/qkcTMZm2W+Oi/BtjttOzehP9xlzlBahYblchW1GVKCQITqEMV6iFzxTbbFRttPv5liy2T56tOh/VcCcjsZd9Ab5xlerPE3p5ZovyqXzAYfxIbdE2qme7gUfIYdHqXmYaq7u6nbjgJQhUyAVlJBQECFxXWF6iPyNuEiIGprLimb7ObHULVdAq1slfE7BBqSLY5gmXSzTOkZlIm432FHeeRseMb7Xhg8/nDdpl2neVaY2Y+4ref4UBKHJtL7gmDWFHm7qDQiBXz/DGYu9VRkqtENU+TzJILWQdisrhpy/8B)
+
+[Алгоритм потоковой обработки файла](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=03_process_file_stream_compact.drawio&dark=auto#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)
 
 ---
+
 ## КТ4: Статистическая обработка последовательности
 
-Статистическая обработка реализована в функциях `run_manual()` и `run_file_stream()`. Расчёты выполняются последовательно, по одному показанию за раз, без сохранения всей последовательности в массив.
+После завершения мониторинга (ручного ввода, чтения файла или `stdin`) в `main()` вызывается функция `print_statistics(q_values, n)`. Все статистические характеристики рассчитываются **по массиву рассчитанных значений индикатора $Q$** (`q_values`), а не по исходным показаниям расхода $X$.
 
-Все статистические характеристики рассчитываются по исходным значениям расхода ($X$).
+### 1. Статистические характеристики и функции
 
-### Cтатистические характеристики
+| Показатель | Функция | Формула / поведение |
+| :--- | :--- | :--- |
+| Среднее арифметическое | `calc_mean(data, n)` | $\overline{Q} = \frac{1}{n}\sum_{i=1}^{n}Q_i$ (или `NAN`, если `n <= 0`) |
+| Минимум | `calc_min(data, n)` | $Q_{\min} = \min(Q_1, \dots, Q_n)$ (или `NAN`, если `n <= 0`) |
+| Максимум | `calc_max(data, n)` | $Q_{\max} = \max(Q_1, \dots, Q_n)$ (или `NAN`, если `n <= 0`) |
+| Размах | `calc_range(data, n)` | $R = Q_{\max} - Q_{\min}$ (или `NAN`, если `n <= 0`) |
+| Дисперсия | `calc_variance(data, n)` | $D = \frac{1}{n}\sum_{i=1}^{n}(Q_i - \overline{Q})^2$ (или `NAN`, если `n <= 0`) |
+| Количество смен направления | `count_direction_changes(data, n)` | Число переходов между ростом (`1`) и убыванием (`-1`) (или `-1`, если `n <= 0`) |
 
-- **Среднее арифметическое**
+Равные соседние значения (`direction = 0`) не считаются сменой направления и не изменяют `previous_direction`.
 
-Среднее значение последовательности определяется по формуле:
+### 2. Последовательность обработки
 
-$$
-\overline{X} = \frac{1}{n}\sum_{i=1}^{n}X_i
-$$
+1. Считывание и проверка входного значения $X$.
+2. Вычисление $Q = \mathrm{calc\_Q}(X)$, проверка порога и определение состояния.
+3. Обновление текущей и максимальной серии значений ниже $Q_0$ (`update_streak`).
+4. Сохранение значения $Q$ в массив `q_values` (не более `MAX_N = 100` элементов).
+5. После завершения мониторинга — вызов `print_statistics(q_values, n)`, который выводит количество элементов, среднее значение, минимум, максимум, размах, дисперсию и количество смен направления.
 
-В программе среднее обновляется после поступления каждого нового показания. Для этого используются переменные `mean`, `delta` и количество обработанных значений (`count` в ручном режиме и `processed` при потоковой обработке).
+### 3. Пример расчёта статистики
 
-- **Размах**
+Пусть в массиве `q_values` сохранены значения:
 
-Размах показывает разницу между максимальным и минимальным значениями последовательности:
+$$Q = (2,\ 5,\ 8,\ 4,\ 1,\ 3)$$
 
-$$
-R = X_{\max} - X_{\min}
-$$
-
-Минимальное и максимальное значения хранятся в переменных `min` и `max`. При поступлении нового показания программа сравнивает его с текущими границами последовательности и при необходимости обновляет их.
-
-- **Дисперсия**
-
-Дисперсия характеризует степень разброса значений относительно среднего:
-
-$$
-D = \frac{1}{n}\sum_{i=1}^{n}(X_i-\overline{X})^2
-$$
-
-Для потокового вычисления используется переменная `m2`. После поступления каждого нового значения обновляются среднее и сумма квадратов отклонений:
-
-- `delta = x - mean` — отклонение нового значения от предыдущего среднего;
-- `mean = mean + delta / count` — обновление среднего;
-- `delta2 = x - mean` — отклонение нового значения от обновлённого среднего;
-- `m2 = m2 + delta * delta2` — накопление суммы для расчёта дисперсии.
-
-В конце обработки дисперсия определяется делением `m2` на количество обработанных значений.
-
-- **Количество смен направления изменения последовательности**
-
-Направление изменения определяется сравнением текущего показания с предыдущим:
-
-- `1` — последовательность возрастает;
-- `-1` — последовательность убывает;
-- `0` — соседние значения равны.
-
-Для определения смен направления используются переменные `direction` и `previous_direction`.
-
-Если текущее ненулевое направление отличается от предыдущего ненулевого направления, счётчик `changes` увеличивается на единицу.
-
-Равные соседние значения не считаются сменой направления и не изменяют последнее сохранённое ненулевое направление.
-
-### 2. Переменные статистической обработки
-
-| Переменная | Назначение |
-| :--- | :--- |
-| `count` / `processed` | Количество корректно обработанных показаний |
-| `mean` | Текущее среднее значение последовательности |
-| `min` | Минимальное значение |
-| `max` | Максимальное значение |
-| `m2` | Накопленная сумма для расчёта дисперсии |
-| `delta`, `delta2` | Вспомогательные переменные для расчёта среднего и дисперсии |
-| `previous_x` | Предыдущее показание расхода |
-| `direction` | Направление текущего изменения |
-| `previous_direction` | Последнее ненулевое направление |
-| `changes` | Количество смен направления |
-
-### Последовательность статистической обработки
-
-Для каждого корректного показания \(X\) выполняются следующие действия:
-
-1. Считывание и проверка входного значения.
-2. Увеличение счётчика обработанных показаний.
-3. Инициализация статистических переменных при обработке первого значения.
-4. Обновление минимального и максимального значений.
-5. Пересчёт среднего значения.
-6. Накопление суммы квадратов отклонений для расчёта дисперсии.
-7. Определение направления изменения последовательности.
-8. Проверка смены направления и обновление счётчика `changes`.
-9. Сохранение текущего показания в `previous_x` для последующего сравнения.
-
-После завершения обработки вызывается функция `print_statistics()`, которая выводит рассчитанные статистические характеристики.
-
-### Пример расчёта статистики
-
-$$
-\
-X = (2,\ 5,\ 8,\ 4,\ 1,\ 3)
-\
-$$
-
-Количество значений:
-
-$$
-\
-n = 6
-\
-$$
-
-Среднее арифметическое:
-
-$$
-\
-\overline{X} = \frac{2+5+8+4+1+3}{6}
-= \frac{23}{6} \approx 3.83
-\
-$$
-
-Минимальное и максимальное значения:
-
-$$
-\
-X_{\min}=1,\qquad X_{\max}=8
-\
-$$
-
-Размах:
-
-$$
-\
-R=8-1=7
-\
-$$
-
-Дисперсия:
-
-$$
-\
-D=\frac{
-(2-3.8333)^2+
-(5-3.8333)^2+
-(8-3.8333)^2+
-(4-3.8333)^2+
-(1-3.8333)^2+
-(3-3.8333)^2
-}{6}
-\
-$$
-
-$$
-\
-D \approx 5.81
-\
-$$
-
-Количество смен направления:
-
-$(2 \rightarrow 5 \rightarrow 8)$ — возрастание;  
-$(8 \rightarrow 4 \rightarrow 1)$ — смена на убывание;  
-$(1 \rightarrow 3)$ — смена на возрастание.
-
-Итого — две смены направления.
+- Количество значений: $n = 6$
+- Среднее арифметическое: $\overline{Q} = \frac{2+5+8+4+1+3}{6} = \frac{23}{6} \approx 3.83$
+- Минимум и максимум: $Q_{\min} = 1.00,\ Q_{\max} = 8.00$
+- Размах: $R = 8.00 - 1.00 = 7.00$
+- Дисперсия: $D = \frac{(2-3.8333)^2 + (5-3.8333)^2 + (8-3.8333)^2 + (4-3.8333)^2 + (1-3.8333)^2 + (3-3.8333)^2}{6} \approx 5.14$
+- Смены направления: $(2 \rightarrow 5 \rightarrow 8)$ возрастание, $(8 \rightarrow 4 \rightarrow 1)$ убывание, $(1 \rightarrow 3)$ возрастание — итого `2` смены.
 
 | Статистический показатель | Результат |
 | :--- | :---: |
@@ -361,37 +243,27 @@ $(1 \rightarrow 3)$ — смена на возрастание.
 | Минимальное значение | 1.00 |
 | Максимальное значение | 8.00 |
 | Размах | 7.00 |
-| Дисперсия | 5.81 |
+| Дисперсия | 5.14 |
 | Количество смен направления | 2 |
 
-### Алгоритм статистической обработки
-
-Статистические показатели рассчитываются непосредственно во время обработки последовательности. После завершения чтения файла программа выводит максимальную серию значений ниже порога и итоговые статистические характеристики.
-
-Открытие и закрытие файла выполняется в функции `process_file()`, а чтение, обработка показаний и расчёт статистики — в функции `run_file_stream()`.
-
+---
 
 ## Пример работы программы
 
 ### Главное меню 
 <img width="506" height="177" alt="{9E2DEF11-7C64-44A2-A988-F7E330210AAC}" src="https://github.com/user-attachments/assets/11e104d4-2383-4a5d-b3d1-c3a58d8eaa0e" />
 
-
 ### Ручной ввод и полный расчёт
 
 <img width="627" height="326" alt="{8425BB03-5810-4F6D-B8BC-853DADFBE942}" src="https://github.com/user-attachments/assets/2a5333c2-f89d-4307-a0e6-a5a5dd6df2e3" />
-
 
 ### Чтение из файла: вывести все записи
 
 <img width="602" height="398" alt="{F3E37DCD-1819-4D50-831D-C6F1A2CF1BEB}" src="https://github.com/user-attachments/assets/9c8d30e5-05bc-48e3-ab34-ef4621c7c694" />
 
-
 ### Чтение из файла: вывести только ниже порога Q0
 
 <img width="604" height="338" alt="{B480B44A-68F2-49CA-9CD1-1CD7A8758DDF}" src="https://github.com/user-attachments/assets/cf2ebcf2-18ab-4535-af58-1482f536e49e" />
-
-
 
 ### Чтение из стандартного потока
 
@@ -401,4 +273,3 @@ $(1 \rightarrow 3)$ — смена на возрастание.
 ### Настроить файл и порог Q0
 
 <img width="508" height="110" alt="{AADC2ECA-F2CA-4363-8C76-ABC60ED2E8F3}" src="https://github.com/user-attachments/assets/5427f92b-c64d-44f6-ab90-150edd131e80" />
-
